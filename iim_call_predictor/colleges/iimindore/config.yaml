@@ -1,0 +1,56 @@
+# IIM Indore admission-procedure configuration — two-year PGP 2026-28, CAT-2025.
+#
+# Source: IIM Indore "Two-Year Post Graduate Programme in Management (PGP)
+# 2026-28 Batch Admission Procedure for CAT 2025 Applicants" (PDF):
+#   https://iimidr.ac.in/wp-content/uploads/2025/12/Admissions-Procedure-PGP-2026-28-Batch.pdf
+# No PGP 2027-29 procedure was published as of 29 Nov 2026 — update this file
+# when it is.
+#
+# Scope note: this predictor only checks eligibility and predicts the Stage-II
+# PI CALL from the Composite Score (CS, Table 2). Stage-III (Final Composite
+# Score with PI 45) is post-PI — out of scope.
+
+college:
+  name: "IIM Indore"
+  code: "iimindore"
+  city: "Indore"
+  batch: "PGP 2026-28 (latest published; 2027-29 pending)"
+  exam: "CAT-2025"
+
+# --- Eligibility (official): bachelor's / CA/CS/ICWA/FIAI with >= 50%,
+# 45% for SC/ST/PwD ---
+eligibility:
+  min_ug_pct:
+    default: 50
+    relaxed: 45
+    relaxed_categories: ["SC", "ST"]
+    relaxed_for_pwd: true
+
+categories: ["GENERAL", "EWS", "NC_OBC", "SC", "ST"]
+
+# --- Stage-I: Table 1 — CAT 2025 sectional + overall percentile cut-offs ---
+# A PwD candidate uses the PWD row regardless of reservation category.
+stage1_cutoffs:
+  GENERAL: {qa: 80, dilr: 80, varc: 80, overall: 90}
+  EWS:     {qa: 80, dilr: 80, varc: 80, overall: 90}
+  NC_OBC:  {qa: 70, dilr: 70, varc: 70, overall: 80}
+  SC:      {qa: 55, dilr: 55, varc: 55, overall: 60}
+  ST:      {qa: 40, dilr: 40, varc: 40, overall: 45}
+  PWD:     {qa: 40, dilr: 40, varc: 40, overall: 45}
+
+# --- Stage-II: Table 2 — Composite Score (official weights, max 100) ---
+#   10th:  10 * (Z - Zmin) / (Zmax - Zmin)
+#   12th:  25 * (Z - Zmin) / (Zmax - Zmin)
+#   VARC:  16 * (candidate's VARC score / highest VARC score)
+#   DILR:  16 * (candidate's DILR score / highest DILR score)
+#   QA:    23 * (candidate's QA score / highest QA score)
+#   Diversity Factor (DF): 7
+#   Work Experience (WE): 0-3
+composite_weights:
+  tenth: 10
+  twelfth: 25
+  varc: 16
+  dilr: 16
+  qa: 23
+  diversity_factor: 7
+  work_experience_max: 3

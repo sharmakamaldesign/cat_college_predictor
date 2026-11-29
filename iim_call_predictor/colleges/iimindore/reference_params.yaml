@@ -1,0 +1,44 @@
+# ============================================================================
+# Mixed: OFFICIAL call cut-offs + ASSUMED normalisation constants.
+#
+# OFFICIAL — pi_shortlist_min_cs: the MINIMUM Composite Score among CAT 2025
+# applicants actually shortlisted for PI (Stage-II) for PGP 2026-28, per
+# IIM Indore's "Summarized Information under RTI for 2026-28 Batch":
+#   https://iimidr.ac.in/wp-content/uploads/2026/01/RTI-Information_PGP-PGPHRM_2026.pdf
+# (max CS shortlisted: GEN 72.22, EWS 66.67, NC-OBC 65.98, SC 64.57,
+#  ST 56.50, PwD 65.91).
+#
+# ASSUMPTIONS — the CS formula needs pool statistics IIM Indore doesn't
+# publish, so it's approximated with constants chosen so the approximate CS
+# lands on the same scale as the official cut-offs above (a ~95-percentile
+# GENERAL fresher scores ~55, near the GEN minimum of 54.4; a ~99.5-percentile
+# candidate ~70, near the GEN maximum of 72.2):
+#   - CAT "score / highest score" uses the candidate's section RAW score
+#     divided by an assumed section-topper score (cat_section_highest_score).
+#   - 10th/12th min-max normalisation uses (pct - board_pct_min) /
+#     (board_pct_max - board_pct_min), clamped to [0, 1].
+#   - Diversity Factor (7) and Work Experience (0-3) scoring aren't defined in
+#     the policy: DF is given in full to female/transgender candidates (the
+#     RTI shows women at 46% of the GEN PI shortlist vs 24% of GEN Stage-1
+#     qualifiers), and WE = 3 * min(months, 36) / 36.
+# ============================================================================
+
+mode: reference
+
+pi_shortlist_min_cs:
+  GENERAL: 54.40180
+  EWS: 48.81657
+  NC_OBC: 44.21371
+  SC: 38.75293
+  ST: 32.30441
+  PWD: 16.63188
+
+cat_section_highest_score:
+  varc: 65
+  dilr: 60
+  qa: 65
+
+board_pct_min: 35
+board_pct_max: 100
+
+work_experience_full_credit_months: 36

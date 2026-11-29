@@ -48,7 +48,7 @@ def test_strong_candidate_appears_for_all_colleges() -> None:
     response = predict_all_colleges(FULL_CANDIDATE)
     by_name = {c["college_name"]: c for c in response["data"]["eligible_colleges"]}
 
-    assert set(by_name) == {"IIM Ahmedabad", "IIM Mumbai", "IIM Calcutta", "IIM Bangalore", "IIM Lucknow", "IIM Shillong", "IIM Rohtak", "IIM Raipur", "IIM Tiruchirappalli", "IIM Udaipur", "IIM Kashipur", "IIM Nagpur", "IIM Visakhapatnam", "IIM Bodh Gaya", "IIM Amritsar", "IIM Sambalpur", "IIM Sirmaur", "IIM Jammu", "IIM Guwahati"}
+    assert set(by_name) == {"IIM Ahmedabad", "IIM Mumbai", "IIM Calcutta", "IIM Bangalore", "IIM Lucknow", "IIM Shillong", "IIM Rohtak", "IIM Raipur", "IIM Tiruchirappalli", "IIM Udaipur", "IIM Kashipur", "IIM Nagpur", "IIM Visakhapatnam", "IIM Bodh Gaya", "IIM Amritsar", "IIM Sambalpur", "IIM Sirmaur", "IIM Jammu", "IIM Guwahati", "IIM Indore"}
     for entry in by_name.values():
         assert set(entry) == {"college_name", "city", "predicted_call_probability", "recommendation"}
     # All colleges now have real, non-zero call thresholds -> a strong candidate reads High/Safe.
@@ -75,6 +75,7 @@ def test_strong_candidate_appears_for_all_colleges() -> None:
     assert by_name["IIM Sirmaur"]["city"] == "Sirmaur"
     assert by_name["IIM Jammu"]["city"] == "Jammu"
     assert by_name["IIM Guwahati"]["city"] == "Guwahati"
+    assert by_name["IIM Indore"]["city"] == "Indore"
 
 
 def test_college_missing_required_fields_is_skipped_with_warning() -> None:
@@ -91,6 +92,7 @@ def test_college_missing_required_fields_is_skipped_with_warning() -> None:
     assert "IIM Amritsar" not in names
     assert "IIM Sambalpur" not in names
     assert "IIM Guwahati" not in names
+    assert "IIM Indore" not in names
     assert any("iima" in w for w in response.get("warnings", []))
     assert any("iimc" in w for w in response.get("warnings", []))
     assert any("iimb" in w for w in response.get("warnings", []))
@@ -101,6 +103,7 @@ def test_college_missing_required_fields_is_skipped_with_warning() -> None:
     assert any("iimamritsar" in w for w in response.get("warnings", []))
     assert any("iimsambalpur" in w for w in response.get("warnings", []))
     assert any("iimguwahati" in w for w in response.get("warnings", []))
+    assert any("iimindore" in w for w in response.get("warnings", []))
     assert "IIM Mumbai" in names
     assert "IIM Rohtak" in names  # needs only core CAT fields
     assert "IIM Raipur" in names  # needs only core CAT fields

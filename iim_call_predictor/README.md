@@ -1,7 +1,7 @@
 # iim_call_predictor
 
 Predicts IIM shortlisting calls from a candidate's academics and CAT
-percentiles. Currently implements nineteen colleges:
+percentiles. Currently implements twenty colleges:
 
 - **IIM Ahmedabad** (PGP 2027-29, CAT-2026) — full score calculation (AR /
   NCS) + CAT cutoff check + call prediction.
@@ -54,6 +54,9 @@ percentiles. Currently implements nineteen colleges:
 - **IIM Guwahati** (latest published: MBA 2026-28, CAT-2025 — 2027-29 not yet
   released) — **no PI**: eligibility + Stage 1 cut-offs + Composite Score
   (0.65 NCAT + 0.35 NAR) predicting an admission offer (see below).
+- **IIM Indore** (latest published: PGP 2026-28, CAT-2025) — eligibility +
+  Stage-I cut-offs + approximate Stage-II Composite Score vs the **official**
+  minimum CS shortlisted for PI in 2026-28 (RTI data — see below).
 
 Every college's output includes a `call` (`true`/`false`) field, but this is
 always a **fixed-threshold rule**, never a probability/ML prediction. The
@@ -844,6 +847,49 @@ Required: `ug_pct`, `category`, CAT overall + sectional percentiles,
 `cat_varc_raw_score`, `cat_dilr_raw_score`, `cat_qa_raw_score`, `tenth_pct`,
 `twelfth_pct`, `work_ex_months`. Optional: `pwd`. (`gender` isn't used.)
 
+## IIM Indore
+
+Built from IIM Indore's "PGP 2026-28 Batch Admission Procedure for CAT 2025
+Applicants" (PDF); no PGP 2027-29 procedure was published as of 29 Nov 2026.
+
+- **Eligibility** (official): bachelor's / CA/CS/ICWA/FIAI ≥ 50%, 45%
+  SC/ST/PwD.
+- **Stage-I** — Table 1, overall **and** every section:
+
+  | Category     | QA / DILR / VARC | Overall |
+  |--------------|------------------|---------|
+  | GENERAL, EWS | 80               | 90      |
+  | NC-OBC       | 70               | 80      |
+  | SC           | 55               | 60      |
+  | ST, PwD      | 40               | 45      |
+
+- **Stage-II (PI call)** — Composite Score out of 100: 10th 10 + 12th 25
+  (min-max normalised) + VARC 16 + DILR 16 + QA 23 (score ÷ highest score)
+  + Diversity Factor 7 + Work-ex 0–3.
+- **Call threshold — official, not a placeholder:** the minimum CS among
+  candidates actually shortlisted for PI in 2026-28, from IIM Indore's
+  [RTI disclosure](https://iimidr.ac.in/wp-content/uploads/2026/01/RTI-Information_PGP-PGPHRM_2026.pdf):
+  GENERAL 54.40, EWS 48.82, NC-OBC 44.21, SC 38.75, ST 32.30, PwD 16.63.
+- **Approximations** (in
+  [`colleges/iimindore/reference_params.yaml`](colleges/iimindore/reference_params.yaml)):
+  the CS needs pool statistics IIM Indore doesn't publish, so CAT sections
+  use raw score ÷ an assumed topper score (VARC 65, DILR 60, QA 65) and
+  10th/12th use `(pct − 35) / (100 − 35)`. These were chosen so the
+  approximate CS lands on the RTI scale (a ~95-percentile GENERAL fresher
+  ≈ 55; a ~99.5-percentile candidate ≈ 70, vs the GENERAL shortlist range
+  54.4–72.2). DF (7) and WE (0–3) scoring aren't defined: DF goes to
+  female/transgender candidates (the RTI shows women at 46% of the GENERAL
+  PI shortlist vs 24% of Stage-I qualifiers); WE = 3 × min(months, 36)/36.
+- Stage-III (Final Composite Score with PI 45) is post-PI and out of scope.
+
+### Candidate input (IIM Indore)
+
+See [`candidate.iimindore.example.json`](../candidate.iimindore.example.json).
+Required: `ug_pct`, `category`, CAT overall + sectional percentiles,
+`cat_varc_raw_score`, `cat_dilr_raw_score`, `cat_qa_raw_score` (they feed
+the CS), `tenth_pct`, `twelfth_pct`, `work_ex_months`, `gender`. Optional:
+`pwd`.
+
 ## Install
 
 ```bash
@@ -875,6 +921,7 @@ python -m iim_call_predictor.cli --college iimsambalpur --input candidate.iimsam
 python -m iim_call_predictor.cli --college iimsirmaur --input candidate.iimsirmaur.example.json
 python -m iim_call_predictor.cli --college iimjammu --input candidate.iimjammu.example.json
 python -m iim_call_predictor.cli --college iimguwahati --input candidate.iimguwahati.example.json
+python -m iim_call_predictor.cli --college iimindore --input candidate.iimindore.example.json
 ```
 
 JSON output:
@@ -988,6 +1035,10 @@ iim_call_predictor/
       config.yaml            # official IIM Guwahati 2026-28 Stage 0/1 rules + Composite Score tables (no PI)
       reference_params.yaml  # PLACEHOLDER composite offer cut-offs
       model.py                # IIMGuwahatiModel(CollegeModel)
+    iimindore/
+      config.yaml            # official IIM Indore Stage-I cut-offs + Stage-II CS weights
+      reference_params.yaml  # OFFICIAL RTI min CS for PI shortlist + ASSUMED normalisation constants
+      model.py                # IIMIndoreModel(CollegeModel)
   predictor.py    # predict_all_colleges(candidate_data) — checks every registered college at once
   lambda_handler.py  # AWS Lambda entry point (auth + delegates to predictor)
   cli.py
@@ -1011,6 +1062,7 @@ iim_call_predictor/
     test_iimsirmaur.py
     test_iimjammu.py
     test_iimguwahati.py
+    test_iimindore.py
     test_predictor.py
     test_lambda_handler.py
 ```
