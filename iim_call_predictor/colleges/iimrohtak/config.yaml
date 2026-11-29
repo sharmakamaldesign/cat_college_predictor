@@ -1,0 +1,49 @@
+# IIM Rohtak admission-process configuration — PGP Batch 17 (2026-28), CAT-2025.
+#
+# Scope note: this predictor only checks eligibility and predicts the
+# Stage II (Personal Interview) CALL. Stage III (final selection list:
+# CAT percentile 60% + PI 20% + academic & gender diversity 20%) is applied
+# only AFTER the PI — out of scope here, and not implemented.
+#
+# All numbers below are taken from IIM Rohtak's published "Admission Process
+# for PGP Batch 17 (Session 2026-28)" (Table 1).
+
+college:
+  name: "IIM Rohtak"
+  code: "iimrohtak"
+  city: "Rohtak"
+  batch: "PGP 2026-28"
+  exam: "CAT-2025"
+
+# --- Eligibility ---
+# The document doesn't restate a minimum graduation percentage (it relies on
+# CAT-2025 eligibility), so the standard CAT baseline used elsewhere in this
+# project applies: 50%, relaxed to 45% for SC/ST/PwD.
+eligibility:
+  min_ug_pct:
+    default: 50
+    relaxed: 45
+    relaxed_categories: ["SC", "ST"]
+    relaxed_for_pwd: true
+
+categories: ["GENERAL", "EWS", "NC_OBC", "SC", "ST"]
+
+# --- Stage I: Table 1 — minimum OVERALL CAT-2025 percentile (official) ---
+# Overall percentile only; no sectional minimums. DAP (differently-abled)
+# candidates have their own row PER reservation category (DAP-General,
+# DAP-EWS, ...), so PwD is looked up by category, not as a single row.
+# The policy notes meeting these "does not ensure that the candidate is
+# shortlisted for the Personal Interview".
+stage1_min_overall_percentile:
+  non_pwd:
+    GENERAL: 97
+    EWS: 93
+    NC_OBC: 83
+    SC: 60
+    ST: 50
+  pwd:
+    GENERAL: 87
+    EWS: 83
+    NC_OBC: 73
+    SC: 50
+    ST: 40

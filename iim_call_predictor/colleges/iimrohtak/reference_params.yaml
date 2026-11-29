@@ -1,0 +1,28 @@
+# ============================================================================
+# ASSUMPTION - NOT OFFICIAL. IIM Rohtak publishes only the Stage I minimum
+# overall CAT-2025 percentile (config.yaml, Table 1) and no further PI
+# shortlisting rule or cut-off. Its process is: candidates meeting Table 1
+# are emailed a registration link, and those who register and pay by the
+# deadline are considered for the PI.
+#
+# The call threshold below therefore DEFAULTS to the Table 1 minimums
+# (i.e. "meets the published minimum => call predicted"). If better,
+# externally estimated PI-call percentiles become available, raise these
+# values — they are the only thing the call prediction compares against.
+# ============================================================================
+
+mode: reference
+
+call_overall_percentile:
+  non_pwd:
+    GENERAL: 97
+    EWS: 93
+    NC_OBC: 83
+    SC: 60
+    ST: 50
+  pwd:
+    GENERAL: 87
+    EWS: 83
+    NC_OBC: 73
+    SC: 50
+    ST: 40

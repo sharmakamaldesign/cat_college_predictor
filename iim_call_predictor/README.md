@@ -1,7 +1,7 @@
 # iim_call_predictor
 
 Predicts IIM shortlisting calls from a candidate's academics and CAT
-percentiles. Currently implements six colleges:
+percentiles. Currently implements seven colleges:
 
 - **IIM Ahmedabad** (PGP 2027-29, CAT-2026) — full score calculation (AR /
   NCS) + CAT cutoff check + call prediction.
@@ -21,6 +21,8 @@ percentiles. Currently implements six colleges:
 - **IIM Shillong** (PGP 2025-27, CAT-2024) — eligibility + minimum
   sectional percentile check + a Phase 1 composite-score call prediction
   (65% CAT percentile + 35% NARS from Class X/XII/work-ex — see below).
+- **IIM Rohtak** (PGP 2026-28, CAT-2025) — eligibility + minimum overall
+  CAT percentile check; call is overall-percentile only (see below).
 
 Every college's output includes a `call` (`true`/`false`) field, but this is
 always a **fixed-threshold rule**, never a probability/ML prediction. The
@@ -352,6 +354,34 @@ Required: `ug_pct`, `category`, `cat_overall_percentile`,
 `tenth_pct`, `twelfth_pct`, `work_ex_months`. Optional: `twelfth_stream`
 (defaults to `Science`), `pwd` (defaults to `false`).
 
+## IIM Rohtak
+
+IIM Rohtak's only published PI-shortlisting rule is a **minimum overall
+CAT-2025 percentile** (Table 1) — no sectional minimums and no pre-PI
+composite. DAP (PwD) candidates have their own row **per category**:
+
+| Category | Minimum | DAP minimum |
+|----------|---------|-------------|
+| GENERAL  | 97      | 87          |
+| EWS      | 93      | 83          |
+| NC-OBC   | 83      | 73          |
+| SC       | 60      | 50          |
+| ST       | 50      | 40          |
+
+The policy says meeting the minimum "does not ensure" a PI call, but
+publishes no higher bar, so the call threshold
+([`colleges/iimrohtak/reference_params.yaml`](colleges/iimrohtak/reference_params.yaml),
+`call_overall_percentile`) **defaults to the same Table 1 values** — raise
+them if better estimates become available. Stage III (CAT 60% + PI 20% +
+academic/gender diversity 20%) is final selection after the PI and is out
+of scope.
+
+### Candidate input (IIM Rohtak)
+
+See [`candidate.iimrohtak.example.json`](../candidate.iimrohtak.example.json).
+Required: `ug_pct`, `category`, `cat_overall_percentile` (plus the
+sectional percentiles the shared schema always requires). Optional: `pwd`.
+
 ## Install
 
 ```bash
@@ -370,6 +400,7 @@ python -m iim_call_predictor.cli --college iimc --input candidate.iimc.example.j
 python -m iim_call_predictor.cli --college iimb --input candidate.iimb.example.json
 python -m iim_call_predictor.cli --college iiml --input candidate.iiml.example.json
 python -m iim_call_predictor.cli --college iimshillong --input candidate.iimshillong.example.json
+python -m iim_call_predictor.cli --college iimrohtak --input candidate.iimrohtak.example.json
 ```
 
 JSON output:
@@ -431,6 +462,10 @@ iim_call_predictor/
       config.yaml            # official IIM Shillong Table 1 sectional minimums + Tables 2-3 ARS bands
       reference_params.yaml  # ASSUMPTION avg_top50_ARS + placeholder composite call cutoffs
       model.py                # IIMShillongModel(CollegeModel)
+    iimrohtak/
+      config.yaml            # official IIM Rohtak Table 1 minimum overall percentiles
+      reference_params.yaml  # ASSUMPTION call thresholds (default = Table 1)
+      model.py                # IIMRohtakModel(CollegeModel)
   predictor.py    # predict_all_colleges(candidate_data) — checks every registered college at once
   lambda_handler.py  # AWS Lambda entry point (auth + delegates to predictor)
   cli.py
@@ -441,6 +476,7 @@ iim_call_predictor/
     test_iimb.py
     test_iiml.py
     test_iimshillong.py
+    test_iimrohtak.py
     test_predictor.py
     test_lambda_handler.py
 ```
