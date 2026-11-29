@@ -1,0 +1,32 @@
+# ============================================================================
+# ASSUMPTION - NOT OFFICIAL. Two gaps in IIM Shillong's published process are
+# filled here with clearly-flagged placeholders:
+#
+# 1. NARS = ARS / (average of the top-50 ARS in the applicant pool). IIM
+#    Shillong does not publish that average. The maximum possible ARS is
+#    10 (Class X) + 10 (Class XII) + 14 (work-ex) = 34, and with a pool of
+#    tens of thousands of applicants the top 50 are almost certainly all at
+#    (or within a point of) that maximum, so 34 is used here.
+#
+# 2. IIM Shillong does not use a single composite cut-off at all: it
+#    shortlists a fixed number X of candidates, split by category
+#    (EWS 10% / ST 7.5% / SC 15% / OT 67.5%, 5% DA within each), then
+#    proportionally by academic discipline, then by gender, ranking by
+#    composite within each cell. That needs whole-pool data this
+#    single-candidate tool doesn't have. `composite_call_cutoff` below is a
+#    PLACEHOLDER per-category composite threshold (0-1 scale) standing in for
+#    that process — not published by IIM Shillong and not yet backed by
+#    historical data. Replace these with real estimates when available.
+# ============================================================================
+
+mode: reference
+
+avg_top50_ARS: 34
+
+composite_call_cutoff:
+  GENERAL: 0.85
+  NC_OBC: 0.85   # IIM Shillong groups NC-OBC with GENERAL under "OTHERS (OT)"
+  EWS: 0.77
+  SC: 0.65
+  ST: 0.55
+  PWD: 0.55

@@ -1,7 +1,7 @@
 # iim_call_predictor
 
 Predicts IIM shortlisting calls from a candidate's academics and CAT
-percentiles. Currently implements five colleges:
+percentiles. Currently implements six colleges:
 
 - **IIM Ahmedabad** (PGP 2027-29, CAT-2026) — full score calculation (AR /
   NCS) + CAT cutoff check + call prediction.
@@ -18,6 +18,9 @@ percentiles. Currently implements five colleges:
   eligibility + CAT percentile cutoff check + a Stage 1b composite-score
   call prediction (CAT + Class 12 + graduation + work-ex + gender
   diversity — see below). CAT track only (GMAT not supported).
+- **IIM Shillong** (PGP 2025-27, CAT-2024) — eligibility + minimum
+  sectional percentile check + a Phase 1 composite-score call prediction
+  (65% CAT percentile + 35% NARS from Class X/XII/work-ex — see below).
 
 Every college's output includes a `call` (`true`/`false`) field, but this is
 always a **fixed-threshold rule**, never a probability/ML prediction. The
@@ -307,6 +310,48 @@ needed — unlike every other college here, IIML's composite has no 10th-board
 component. Optional: `pwd` (defaults to `false`) — when `true`, the PWD
 cutoff row is used regardless of `category`.
 
+## IIM Shillong
+
+IIM Shillong's Phase 1 (PI shortlisting) is driven by an official
+composite: `0.65 * (cat_overall_percentile / 100) + 0.35 * NARS`, where
+`NARS = ARS / avg_top50_ARS` and `ARS = A + B + C`:
+
+- **A** — Class X bands (Table 2): <65 → 0, 65 → 1, 70 → 2, 75 → 4, 80 → 5, 85 → 8, 90 → 9, 95+ → 10.
+- **B** — Class XII bands, per stream. Science/Commerce use the Class X
+  bands; Arts is more lenient (<60 → 0 … 90+ → 10). Supply the new optional
+  `twelfth_stream` field (`Science`/`Commerce`/`Arts`); when omitted,
+  Science is assumed and a warning is added.
+- **C** — Work experience (Table 3), **non-monotonic**: <12 → 0, 12 → 8,
+  18 → 12, 24-30 → 14 (peak), 30 → 10, 36 → 6, 42 → 2, 48+ → 0.
+
+**Preliminary screening** (Table 1) has **sectional minimums only** (no
+overall minimum): OTHERS/EWS 75, SC 60, ST 50, DA 50. The policy has no
+NC-OBC row (it groups candidates as EWS/ST/SC/OTHERS), so GENERAL and
+NC_OBC both use the OTHERS row. Gender and UG discipline are not used in the
+Phase 1 composite (only for quota sub-grouping), so they're not required.
+
+**Two gaps are filled with assumptions** in
+[`colleges/iimshillong/reference_params.yaml`](colleges/iimshillong/reference_params.yaml):
+- `avg_top50_ARS` = 34 (the maximum possible ARS; the top 50 of a large pool
+  are almost certainly at or near it).
+- `composite_call_cutoff` — IIM Shillong doesn't use a single cutoff; it
+  shortlists a fixed count split by category (EWS 10% / ST 7.5% / SC 15% /
+  OT 67.5%, 5% DA), then proportionally by academic discipline and gender.
+  That needs whole-pool data, so `call` compares the composite (0-1 scale)
+  to **placeholder** per-category thresholds: GENERAL 0.85, NC_OBC 0.85,
+  EWS 0.77, SC 0.65, ST 0.55, PWD 0.55. Replace these with real estimates.
+
+Phase 2 (final merit list: ARS 10% + Gender 10% + PI 40% + CAT 40%, with
+Table 7 minimum PI scores) is out of scope.
+
+### Candidate input (IIM Shillong)
+
+See [`candidate.iimshillong.example.json`](../candidate.iimshillong.example.json).
+Required: `ug_pct`, `category`, `cat_overall_percentile`,
+`cat_varc_percentile`, `cat_dilr_percentile`, `cat_qa_percentile`,
+`tenth_pct`, `twelfth_pct`, `work_ex_months`. Optional: `twelfth_stream`
+(defaults to `Science`), `pwd` (defaults to `false`).
+
 ## Install
 
 ```bash
@@ -324,6 +369,7 @@ python -m iim_call_predictor.cli --college iimm --input candidate.iimm.example.j
 python -m iim_call_predictor.cli --college iimc --input candidate.iimc.example.json
 python -m iim_call_predictor.cli --college iimb --input candidate.iimb.example.json
 python -m iim_call_predictor.cli --college iiml --input candidate.iiml.example.json
+python -m iim_call_predictor.cli --college iimshillong --input candidate.iimshillong.example.json
 ```
 
 JSON output:
@@ -381,6 +427,10 @@ iim_call_predictor/
       config.yaml            # official IIML eligibility + Stage 1a table + Stage 1b weights
       reference_params.yaml  # ASSUMPTION Stage 1b composite call-cutoff parameters
       model.py                # IIMLModel(CollegeModel)
+    iimshillong/
+      config.yaml            # official IIM Shillong Table 1 sectional minimums + Tables 2-3 ARS bands
+      reference_params.yaml  # ASSUMPTION avg_top50_ARS + placeholder composite call cutoffs
+      model.py                # IIMShillongModel(CollegeModel)
   predictor.py    # predict_all_colleges(candidate_data) — checks every registered college at once
   lambda_handler.py  # AWS Lambda entry point (auth + delegates to predictor)
   cli.py
@@ -390,6 +440,7 @@ iim_call_predictor/
     test_iimc.py
     test_iimb.py
     test_iiml.py
+    test_iimshillong.py
     test_predictor.py
     test_lambda_handler.py
 ```

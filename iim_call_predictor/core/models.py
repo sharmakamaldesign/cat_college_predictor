@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 
 Gender = Literal["Male", "Female", "Other"]
 Category = Literal["GENERAL", "EWS", "NC_OBC", "SC", "ST"]
+TwelfthStream = Literal["Science", "Commerce", "Arts"]
 
 
 class CandidateInput(BaseModel):
@@ -38,6 +39,9 @@ class CandidateInput(BaseModel):
 
     tenth_pct: Optional[float] = Field(default=None, ge=0, le=100, description="10th standard percentage.")
     twelfth_pct: Optional[float] = Field(default=None, ge=0, le=100, description="12th standard percentage.")
+    twelfth_stream: Optional[TwelfthStream] = Field(
+        default=None, description="Class 12 stream (Science/Commerce/Arts); some colleges band Class 12 marks per stream."
+    )
     work_ex_months: Optional[float] = Field(
         default=None, ge=0, description="Full-time work experience in completed months."
     )

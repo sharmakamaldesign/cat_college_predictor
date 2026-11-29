@@ -1,0 +1,106 @@
+# IIM Shillong admission-process configuration — PGP 2025-27, CAT-2024.
+#
+# Scope note: this predictor only checks eligibility and predicts the
+# Phase 1 CALL (shortlisting for the Personal Interview). Phase 2 (final
+# merit list: ARS 10% + Gender 10% + PI 40% + CAT 40%, with Table 7
+# minimum PI / communication-proficiency percentages) determines FINAL
+# SELECTION, after the PI — out of scope here, and not implemented.
+#
+# All numbers below are taken from IIM Shillong's published "PGP (2025-27)
+# Admissions Process" document (Tables 1-3 and Phase 1 steps 1-2).
+
+college:
+  name: "IIM Shillong"
+  code: "iimshillong"
+  city: "Shillong"
+  batch: "PGP 2025-27"
+  exam: "CAT-2024"
+
+# --- Eligibility ---
+# The document doesn't restate a minimum graduation percentage (it relies on
+# the CAT-2024 eligibility criteria), so the standard CAT baseline used
+# elsewhere in this project applies: 50%, relaxed to 45% for SC/ST/PwD.
+eligibility:
+  min_ug_pct:
+    default: 50
+    relaxed: 45
+    relaxed_categories: ["SC", "ST"]
+    relaxed_for_pwd: true
+
+categories: ["GENERAL", "EWS", "NC_OBC", "SC", "ST"]
+
+# --- Preliminary screening: Table 1 — minimum SECTIONAL CAT-2024 percentiles ---
+# IIM Shillong publishes sectional minimums only (no overall-percentile
+# minimum). Its table has five rows: DA, ST, SC, EWS and OTHERS (OT). There is
+# no separate NC-OBC row — the policy groups candidates into E/T/C/O only
+# (OT = 67.5% of PI calls), so GENERAL and NC_OBC both use the OTHERS row.
+# A PwD (DA) candidate uses the PWD row regardless of reservation category.
+stage1_cutoffs:
+  GENERAL: {varc: 75, dilr: 75, qa: 75}   # OTHERS (OT)
+  NC_OBC:  {varc: 75, dilr: 75, qa: 75}   # OTHERS (OT) — no separate NC-OBC row
+  EWS:     {varc: 75, dilr: 75, qa: 75}
+  SC:      {varc: 60, dilr: 60, qa: 60}
+  ST:      {varc: 50, dilr: 50, qa: 50}
+  PWD:     {varc: 50, dilr: 50, qa: 50}   # DA (D)
+
+# --- Step 2: Composite score = 65% CAT percentile + 35% NARS (official) ---
+# Composite = cat_percentile_weight * (cat_overall_percentile / 100)
+#           + nars_weight * NARS,
+# NARS = ARS / (average of top-50 ARS in the applicant pool),
+# ARS  = A (Class X) + B (Class XII) + C (work experience).
+composite_weights:
+  cat_percentile_weight: 0.65
+  nars_weight: 0.35
+
+# --- Table 2: Class X (A) and Class XII (B) rating bands (official) ---
+# "lower" inclusive, "upper" exclusive. The policy prints ranges like
+# "90-94.99", i.e. ">= 90 and < 95".
+class10_bands:
+  - {upper: 65,             score: 0}
+  - {lower: 65, upper: 70,  score: 1}
+  - {lower: 70, upper: 75,  score: 2}
+  - {lower: 75, upper: 80,  score: 4}
+  - {lower: 80, upper: 85,  score: 5}
+  - {lower: 85, upper: 90,  score: 8}
+  - {lower: 90, upper: 95,  score: 9}
+  - {lower: 95,             score: 10}
+
+# Science and Commerce streams share the same Class XII bands as Class X;
+# Arts has its own, more lenient bands.
+class12_bands:
+  Science: &sci_commerce_bands
+    - {upper: 65,             score: 0}
+    - {lower: 65, upper: 70,  score: 1}
+    - {lower: 70, upper: 75,  score: 2}
+    - {lower: 75, upper: 80,  score: 4}
+    - {lower: 80, upper: 85,  score: 5}
+    - {lower: 85, upper: 90,  score: 8}
+    - {lower: 90, upper: 95,  score: 9}
+    - {lower: 95,             score: 10}
+  Commerce: *sci_commerce_bands
+  Arts:
+    - {upper: 60,             score: 0}
+    - {lower: 60, upper: 65,  score: 1}
+    - {lower: 65, upper: 70,  score: 2}
+    - {lower: 70, upper: 75,  score: 4}
+    - {lower: 75, upper: 80,  score: 5}
+    - {lower: 80, upper: 85,  score: 7}
+    - {lower: 85, upper: 90,  score: 9}
+    - {lower: 90,             score: 10}
+
+# Stream assumed when the candidate doesn't supply twelfth_stream. Science
+# (== Commerce) bands are the stricter of the two sets, so this errs on the
+# conservative side for Arts candidates who omit the field.
+default_twelfth_stream: "Science"
+
+# --- Table 3: work-experience rating (C) (official) ---
+# Non-monotonic: peaks at 24-30 months, back to 0 at 48+ months.
+work_experience_bands:
+  - {upper: 12,             score: 0}
+  - {lower: 12, upper: 18,  score: 8}
+  - {lower: 18, upper: 24,  score: 12}
+  - {lower: 24, upper: 30,  score: 14}
+  - {lower: 30, upper: 36,  score: 10}
+  - {lower: 36, upper: 42,  score: 6}
+  - {lower: 42, upper: 48,  score: 2}
+  - {lower: 48,             score: 0}
