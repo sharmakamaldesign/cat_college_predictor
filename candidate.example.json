@@ -7,9 +7,12 @@
   "category": "GENERAL",
   "pwd": false,
   "cat_overall_percentile": 97,
-  "cat_varc_percentile": 75,
+  "cat_varc_percentile": 80,
   "cat_dilr_percentile": 75,
-  "cat_qa_percentile": 75,
+  "cat_qa_percentile": 80,
   "ug_discipline": "Commerce Accounting & Finance",
-  "twelfth_stream": "Science"
+  "twelfth_stream": "Science",
+    "cat_varc_raw_score": 33,
+  "cat_dilr_raw_score": 21,
+  "cat_qa_raw_score": 28
 }

@@ -1,0 +1,69 @@
+# IIM Amritsar admission-policy configuration — MBA 2027-29, CAT-2026.
+#
+# Source: https://iimamritsar.ac.in/academics/mba/admission (policy inline;
+# valid "specifically for CAT 2026").
+#
+# Scope note: this predictor only checks eligibility and predicts the PI CALL:
+#   Stage 1 — first shortlist: Table 1 minimum percentiles (overall + every
+#             section) AND a positive (> 0) raw score in every CAT section.
+#   Pre-PI  — composite (CAT 50, 10th 10, 12th 10, graduation 5, gender
+#             diversity 10, work-ex 15) ranks the first shortlist; "a reasonable
+#             number of candidates will be called for PI based on the order of
+#             their rank".
+#   Post-PI — PI 70 + work-ex 15 + gender 10 + academic diversity 5;
+#             aggregate = 0.7 * pre-PI + 0.3 * post-PI — out of scope here.
+
+college:
+  name: "IIM Amritsar"
+  code: "iimamritsar"
+  city: "Amritsar"
+  batch: "MBA 2027-29"
+  exam: "CAT-2026"
+
+# --- Eligibility ---
+# The page defers to the CAT 2026 eligibility criteria: 50%, relaxed to 45%
+# for SC/ST/PwD.
+eligibility:
+  min_ug_pct:
+    default: 50
+    relaxed: 45
+    relaxed_categories: ["SC", "ST"]
+    relaxed_for_pwd: true
+
+categories: ["GENERAL", "EWS", "NC_OBC", "SC", "ST"]
+
+# --- Stage 1: Table 1 — minimum eligibility for the first shortlist (official) ---
+# A PwD candidate uses the PWD row regardless of reservation category.
+stage1_cutoffs:
+  GENERAL: {qa: 80, dilr: 75, varc: 80, overall: 90}
+  EWS:     {qa: 80, dilr: 75, varc: 77, overall: 90}
+  NC_OBC:  {qa: 65, dilr: 60, varc: 65, overall: 80}
+  SC:      {qa: 55, dilr: 50, varc: 52, overall: 55}
+  ST:      {qa: 40, dilr: 35, varc: 37, overall: 40}
+  PWD:     {qa: 40, dilr: 35, varc: 37, overall: 40}
+
+# --- Pre-PI composite weights (official), max 100 ---
+composite_weights:
+  cat_weight: 50
+  tenth_weight: 10
+  twelfth_weight: 10
+  graduation_weight: 5
+  gender_diversity_weight: 10
+  work_experience_weight: 15
+
+# --- Table 2: Graduation score (official, exact) ---
+# "<= 55" -> 0, "55.01 to 65" -> 1, ... i.e. inclusive upper bounds.
+graduation_bands:
+  - {upper: 55,   score: 0}
+  - {upper: 65,   score: 1}
+  - {upper: 70,   score: 2}
+  - {upper: 80,   score: 3}
+  - {upper: 90,   score: 4}
+  - {upper: null, score: 5}
+
+# --- ASSUMPTION: work-experience scoring (NOT published) ---
+# The page gives work-ex a 15% weight but no scoring rule. Approximated as
+# linear credit up to full_credit_months (weight * min(months, N) / N), in
+# line with the shape other IIMs publish. Tune or replace when known.
+work_experience:
+  full_credit_months: 36

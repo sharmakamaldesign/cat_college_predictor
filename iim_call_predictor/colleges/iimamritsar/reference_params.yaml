@@ -1,0 +1,19 @@
+# ============================================================================
+# ASSUMPTION - PLACEHOLDER, NOT OFFICIAL. IIM Amritsar calls "a reasonable
+# number" of candidates by pre-PI rank and publishes no cut-off. Several
+# pre-PI components are also approximated (see config.yaml and the
+# predictor's warnings). These per-category thresholds on the 0-100
+# approximate pre-PI composite are rough placeholders, NOT backed by
+# historical data: a GENERAL male fresher at 95 overall with ~85% academics
+# and 75% graduation scores ~68.5. Replace them with real estimates.
+# ============================================================================
+
+mode: reference
+
+pre_pi_call_cutoff:
+  GENERAL: 68
+  EWS: 65
+  NC_OBC: 60
+  SC: 50
+  ST: 40
+  PWD: 40

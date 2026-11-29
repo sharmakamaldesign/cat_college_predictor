@@ -1,7 +1,7 @@
 # iim_call_predictor
 
 Predicts IIM shortlisting calls from a candidate's academics and CAT
-percentiles. Currently implements fourteen colleges:
+percentiles. Currently implements fifteen colleges:
 
 - **IIM Ahmedabad** (PGP 2027-29, CAT-2026) — full score calculation (AR /
   NCS) + CAT cutoff check + call prediction.
@@ -39,6 +39,9 @@ percentiles. Currently implements fourteen colleges:
   (CAT sections + boards + bachelor's + work-ex + gender — see below).
 - **IIM Bodh Gaya** (MBA 2026-28, CAT-2025, CAP 2026) — eligibility + CAP
   overall & sectional CAT cut-off table for PI shortlisting (see below).
+- **IIM Amritsar** (MBA 2027-29, CAT-2026) — eligibility + Stage 1 cut-offs
+  + an approximate pre-PI composite (CAT + boards + graduation + gender +
+  work-ex — see below).
 
 Every college's output includes a `call` (`true`/`false`) field, but this is
 always a **fixed-threshold rule**, never a probability/ML prediction. The
@@ -641,6 +644,47 @@ Required: `ug_pct`, `category`, `cat_overall_percentile`,
 `cat_varc_percentile`, `cat_dilr_percentile`, `cat_qa_percentile`.
 Optional: `pwd`.
 
+## IIM Amritsar
+
+Built from IIM Amritsar's public admission policy
+(https://iimamritsar.ac.in/academics/mba/admission) — **MBA 2027-29, valid
+specifically for CAT 2026**.
+
+- **Stage 1** — Table 1 minimums (overall **and** every section) plus **a
+  positive (> 0) raw score in every section**; PwD uses its own row:
+
+  | Category | QA | DILR | VARC | Overall |
+  |----------|----|------|------|---------|
+  | GENERAL  | 80 | 75   | 80   | 90      |
+  | EWS      | 80 | 75   | 77   | 90      |
+  | NC-OBC   | 65 | 60   | 65   | 80      |
+  | SC       | 55 | 50   | 52   | 55      |
+  | ST       | 40 | 35   | 37   | 40      |
+  | PwD      | 40 | 35   | 37   | 40      |
+
+- **Pre-PI composite** (out of 100; ranks the first shortlist for PI calls):
+  CAT 50, 10th 10, 12th 10, graduation 5 (exact Table 2 bands: ≤55 → 0,
+  ≤65 → 1, ≤70 → 2, ≤80 → 3, ≤90 → 4, >90 → 5), gender diversity 10,
+  work-ex 15. **Not published, so approximated:** CAT as overall
+  percentile/100 × 50; 10th/12th as percentage/100 × 10 (officially ÷ each
+  board's 90th-percentile score); work-ex as 15 × min(months, 36)/36; gender
+  as full points for female/transgender.
+- **Call cutoff** — not published ("a reasonable number" called by rank).
+  `pre_pi_call_cutoff` in
+  [`colleges/iimamritsar/reference_params.yaml`](colleges/iimamritsar/reference_params.yaml)
+  holds **placeholders** (GENERAL 68, EWS 65, NC-OBC 60, SC 50, ST 40,
+  PwD 40) — replace with real estimates.
+- Eligibility: per CAT 2026 criteria (50%, 45% SC/ST/PwD). Post-PI score
+  (PI 70 + work-ex 15 + gender 10 + academic diversity 5) and the final
+  aggregate (0.7 pre-PI + 0.3 post-PI) are out of scope.
+
+### Candidate input (IIM Amritsar)
+
+See [`candidate.iimamritsar.example.json`](../candidate.iimamritsar.example.json).
+Required: `ug_pct`, `category`, CAT overall + sectional percentiles,
+`cat_varc_raw_score`, `cat_dilr_raw_score`, `cat_qa_raw_score`, `tenth_pct`,
+`twelfth_pct`, `work_ex_months`, `gender`. Optional: `pwd`.
+
 ## Install
 
 ```bash
@@ -667,6 +711,7 @@ python -m iim_call_predictor.cli --college iimkashipur --input candidate.iimkash
 python -m iim_call_predictor.cli --college iimnagpur --input candidate.iimnagpur.example.json
 python -m iim_call_predictor.cli --college iimv --input candidate.iimv.example.json
 python -m iim_call_predictor.cli --college iimbodhgaya --input candidate.iimbodhgaya.example.json
+python -m iim_call_predictor.cli --college iimamritsar --input candidate.iimamritsar.example.json
 ```
 
 JSON output:
@@ -760,6 +805,10 @@ iim_call_predictor/
       config.yaml            # official IIM Bodh Gaya CAP 2026 overall + sectional cut-offs
       reference_params.yaml  # call threshold (default = overall cut-off)
       model.py                # IIMBodhGayaModel(CollegeModel)
+    iimamritsar/
+      config.yaml            # official IIM Amritsar Stage 1 cut-offs, pre-PI weights, graduation bands
+      reference_params.yaml  # PLACEHOLDER pre-PI composite call cut-offs
+      model.py                # IIMAmritsarModel(CollegeModel)
   predictor.py    # predict_all_colleges(candidate_data) — checks every registered college at once
   lambda_handler.py  # AWS Lambda entry point (auth + delegates to predictor)
   cli.py
@@ -778,6 +827,7 @@ iim_call_predictor/
     test_iimnagpur.py
     test_iimv.py
     test_iimbodhgaya.py
+    test_iimamritsar.py
     test_predictor.py
     test_lambda_handler.py
 ```
