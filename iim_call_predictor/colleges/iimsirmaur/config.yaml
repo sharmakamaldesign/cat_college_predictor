@@ -1,0 +1,59 @@
+# IIM Sirmaur admission-policy configuration — MBA.
+#
+# CYCLE NOTE: no 2027-29 (CAT 2026 / CAP 2027) policy has been published yet
+# (checked 29 Nov 2026). Everything below is from the latest official policy,
+# "MBA Admission Policy" for AY 2026-28 (CAT 2025, CAP 2026):
+#   https://admissions.iimsirmaur.ac.in/mba-admissions-policy-2026
+# Update this file when the 2027-29 policy is released.
+#
+# Scope note: this predictor only checks eligibility and predicts the Phase 1
+# PI CALL (cut-off-only shortlist, via CAP). The final merit list (scaled CAT
+# 35, PI 20, academics 15, work-ex 20, gender 5, trailblazer 5) is post-PI —
+# out of scope.
+
+college:
+  name: "IIM Sirmaur"
+  code: "iimsirmaur"
+  city: "Sirmaur"
+  batch: "MBA 2026-28 (latest published; 2027-29 pending)"
+  exam: "CAT-2025"
+
+# --- Eligibility ---
+# The policy has no separate eligibility section; its composite table marks
+# graduation "<60 (ineligible)", footnoted "<55 incase of applications under
+# reserved category". Interpreted here as a 60% minimum, 55% for all reserved
+# categories (EWS, NC-OBC, SC, ST) and PwD.
+eligibility:
+  min_ug_pct:
+    default: 60
+    relaxed: 55
+    relaxed_categories: ["EWS", "NC_OBC", "SC", "ST"]
+    relaxed_for_pwd: true
+
+categories: ["GENERAL", "EWS", "NC_OBC", "SC", "ST"]
+
+# --- Phase 1: "MBA (CAP 2026) Cut Off" (official), split by gender ---
+# Overall AND all three sectional percentiles must be met. A PwD candidate
+# uses the PWD row regardless of reservation category. The table has only
+# Male/Female columns; transgender ("Other") candidates use the Female column
+# here (the policy awards them the same gender-diversity marks as female
+# candidates). "The final decision regarding shortlisting cut-off ... will be
+# taken at CAP Directors' meeting."
+stage1_cutoffs:
+  Male:
+    GENERAL: {varc: 65, dilr: 65, qa: 65, overall: 90}
+    EWS:     {varc: 50, dilr: 50, qa: 50, overall: 75}
+    NC_OBC:  {varc: 45, dilr: 45, qa: 45, overall: 75}
+    SC:      {varc: 40, dilr: 40, qa: 40, overall: 60}
+    ST:      {varc: 25, dilr: 30, qa: 30, overall: 38}
+    PWD:     {varc: 25, dilr: 30, qa: 30, overall: 38}
+  Female:
+    GENERAL: {varc: 65, dilr: 65, qa: 65, overall: 85}
+    EWS:     {varc: 50, dilr: 50, qa: 50, overall: 70}
+    NC_OBC:  {varc: 45, dilr: 45, qa: 45, overall: 70}
+    SC:      {varc: 40, dilr: 40, qa: 40, overall: 55}
+    ST:      {varc: 25, dilr: 30, qa: 30, overall: 35}
+    PWD:     {varc: 25, dilr: 30, qa: 30, overall: 35}
+
+# Column used when the candidate's gender isn't supplied (the stricter one).
+default_gender_column: "Male"

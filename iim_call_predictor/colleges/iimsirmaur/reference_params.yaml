@@ -1,0 +1,13 @@
+# ============================================================================
+# ASSUMPTION. IIM Sirmaur's Phase 1 PI shortlist is the CAP cut-off table
+# itself (config.yaml) — no pre-PI composite. No higher PI-call bar is
+# published, so the overall call threshold DEFAULTS to the table's Overall
+# percentile (per gender). These are the 2026-28 (CAT 2025) figures; update
+# both files when the 2027-29 policy is released.
+# ============================================================================
+
+mode: reference
+
+call_overall_percentile:
+  Male:   {GENERAL: 90, EWS: 75, NC_OBC: 75, SC: 60, ST: 38, PWD: 38}
+  Female: {GENERAL: 85, EWS: 70, NC_OBC: 70, SC: 55, ST: 35, PWD: 35}

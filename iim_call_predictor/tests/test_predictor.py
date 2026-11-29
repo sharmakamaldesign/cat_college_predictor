@@ -48,7 +48,7 @@ def test_strong_candidate_appears_for_all_colleges() -> None:
     response = predict_all_colleges(FULL_CANDIDATE)
     by_name = {c["college_name"]: c for c in response["data"]["eligible_colleges"]}
 
-    assert set(by_name) == {"IIM Ahmedabad", "IIM Mumbai", "IIM Calcutta", "IIM Bangalore", "IIM Lucknow", "IIM Shillong", "IIM Rohtak", "IIM Raipur", "IIM Tiruchirappalli", "IIM Udaipur", "IIM Kashipur", "IIM Nagpur", "IIM Visakhapatnam", "IIM Bodh Gaya", "IIM Amritsar", "IIM Sambalpur"}
+    assert set(by_name) == {"IIM Ahmedabad", "IIM Mumbai", "IIM Calcutta", "IIM Bangalore", "IIM Lucknow", "IIM Shillong", "IIM Rohtak", "IIM Raipur", "IIM Tiruchirappalli", "IIM Udaipur", "IIM Kashipur", "IIM Nagpur", "IIM Visakhapatnam", "IIM Bodh Gaya", "IIM Amritsar", "IIM Sambalpur", "IIM Sirmaur"}
     for entry in by_name.values():
         assert set(entry) == {"college_name", "city", "predicted_call_probability", "recommendation"}
     # All colleges now have real, non-zero call thresholds -> a strong candidate reads High/Safe.
@@ -72,6 +72,7 @@ def test_strong_candidate_appears_for_all_colleges() -> None:
     assert by_name["IIM Bodh Gaya"]["city"] == "Bodh Gaya"
     assert by_name["IIM Amritsar"]["city"] == "Amritsar"
     assert by_name["IIM Sambalpur"]["city"] == "Sambalpur"
+    assert by_name["IIM Sirmaur"]["city"] == "Sirmaur"
 
 
 def test_college_missing_required_fields_is_skipped_with_warning() -> None:
@@ -103,6 +104,7 @@ def test_college_missing_required_fields_is_skipped_with_warning() -> None:
     assert "IIM Udaipur" in names  # needs only core CAT fields
     assert "IIM Kashipur" in names  # needs only core CAT fields
     assert "IIM Bodh Gaya" in names  # needs only core CAT fields
+    assert "IIM Sirmaur" in names  # gender optional (defaults to Male column)
 
 
 def test_below_call_threshold_is_low_risky() -> None:
