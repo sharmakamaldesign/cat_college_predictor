@@ -1,7 +1,7 @@
 # iim_call_predictor
 
 Predicts IIM shortlisting calls from a candidate's academics and CAT
-percentiles. Currently implements fifteen colleges:
+percentiles. Currently implements sixteen colleges:
 
 - **IIM Ahmedabad** (PGP 2027-29, CAT-2026) — full score calculation (AR /
   NCS) + CAT cutoff check + call prediction.
@@ -42,6 +42,9 @@ percentiles. Currently implements fifteen colleges:
 - **IIM Amritsar** (MBA 2027-29, CAT-2026) — eligibility + Stage 1 cut-offs
   + an approximate pre-PI composite (CAT + boards + graduation + gender +
   work-ex — see below).
+- **IIM Sambalpur** (MBA 2026-28, CAT-2025) — eligibility + Stage 1 overall
+  percentile (with GENERAL relaxation) + the fully published Pre-PI Score
+  out of 75 (see below).
 
 Every college's output includes a `call` (`true`/`false`) field, but this is
 always a **fixed-threshold rule**, never a probability/ML prediction. The
@@ -685,6 +688,38 @@ Required: `ug_pct`, `category`, CAT overall + sectional percentiles,
 `cat_varc_raw_score`, `cat_dilr_raw_score`, `cat_qa_raw_score`, `tenth_pct`,
 `twelfth_pct`, `work_ex_months`, `gender`. Optional: `pwd`.
 
+## IIM Sambalpur
+
+Built from IIM Sambalpur's "Admission Policy for 12th Batch of MBA
+(2026-28)" PDF.
+
+- **Stage 1** — minimum **overall** percentile only (no sectional cut-off),
+  plus **a positive (> 0) raw score in every section**: GENERAL 90, EWS 80,
+  NC-OBC 75, SC 55, ST 40, DAP 40. The GENERAL minimum drops to **85** for
+  all female (and here, transgender) candidates and for male candidates
+  with ≥ 12 months of work experience.
+- **Stage 2 — Pre-PI Score out of 75, fully published (no approximation):**
+  - CAT (40) = 0.31 × overall + 0.03 × (VARC + QA + DILR) percentiles
+  - Class X / XII (3 each): <75 → 0, 75 → 0.75, 80 → 1.5, 85 → 2.25, 90+ → 3
+  - Graduation (4): <75 → 0, 75 → 1, 80 → 2, 85 → 3, 90+ → 4
+  - Work-ex (20): interpolated — 12 mo → 5, 18 → 10, 24 → 15, **30 → 20**,
+    36 → 15, 42 → 10, 48 → 5; 0 below 12 or above 48
+  - Gender (5): female and transgender
+- **Call cutoff** — not published ("a certain number ... in each
+  category"). `pre_pi_call_cutoff` in
+  [`colleges/iimsambalpur/reference_params.yaml`](colleges/iimsambalpur/reference_params.yaml)
+  holds **placeholders** on the 0–75 scale (GENERAL 45, EWS 40, NC-OBC 38,
+  SC 30, ST 25, DAP 25) — replace with real estimates.
+- Eligibility uses the CAT baseline (50%, 45% SC/ST/PwD). Stage 3 (PI 25,
+  minimum PI score) is post-PI and out of scope.
+
+### Candidate input (IIM Sambalpur)
+
+See [`candidate.iimsambalpur.example.json`](../candidate.iimsambalpur.example.json).
+Required: `ug_pct`, `category`, CAT overall + sectional percentiles,
+`cat_varc_raw_score`, `cat_dilr_raw_score`, `cat_qa_raw_score`, `tenth_pct`,
+`twelfth_pct`, `work_ex_months`, `gender`. Optional: `pwd`.
+
 ## Install
 
 ```bash
@@ -712,6 +747,7 @@ python -m iim_call_predictor.cli --college iimnagpur --input candidate.iimnagpur
 python -m iim_call_predictor.cli --college iimv --input candidate.iimv.example.json
 python -m iim_call_predictor.cli --college iimbodhgaya --input candidate.iimbodhgaya.example.json
 python -m iim_call_predictor.cli --college iimamritsar --input candidate.iimamritsar.example.json
+python -m iim_call_predictor.cli --college iimsambalpur --input candidate.iimsambalpur.example.json
 ```
 
 JSON output:
@@ -809,6 +845,10 @@ iim_call_predictor/
       config.yaml            # official IIM Amritsar Stage 1 cut-offs, pre-PI weights, graduation bands
       reference_params.yaml  # PLACEHOLDER pre-PI composite call cut-offs
       model.py                # IIMAmritsarModel(CollegeModel)
+    iimsambalpur/
+      config.yaml            # official IIM Sambalpur Stage 1 minimums + full Pre-PI Score formula
+      reference_params.yaml  # PLACEHOLDER Pre-PI call cut-offs
+      model.py                # IIMSambalpurModel(CollegeModel)
   predictor.py    # predict_all_colleges(candidate_data) — checks every registered college at once
   lambda_handler.py  # AWS Lambda entry point (auth + delegates to predictor)
   cli.py
@@ -828,6 +868,7 @@ iim_call_predictor/
     test_iimv.py
     test_iimbodhgaya.py
     test_iimamritsar.py
+    test_iimsambalpur.py
     test_predictor.py
     test_lambda_handler.py
 ```

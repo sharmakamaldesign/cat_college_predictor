@@ -1,0 +1,94 @@
+# IIM Sambalpur admission-policy configuration — MBA 12th batch (2026-28), CAT-2025.
+#
+# Source: IIM Sambalpur "Admission Policy for 12th Batch of MBA (2026-28)" (PDF).
+#
+# Scope note: this predictor only checks eligibility and predicts the PI CALL:
+#   Stage 1 — Table 1 minimum OVERALL percentile (no sectional cut-off) AND a
+#             positive (> 0) raw score in every CAT section.
+#   Stage 2 — Pre-PI Score out of 75 (fully published formula, below); "a
+#             certain number of candidates ... in each category" are invited.
+#   Stage 3 — final merit score = pre-PI components + PI 25 (out of 100), with
+#             a minimum PI score — post-PI, out of scope.
+
+college:
+  name: "IIM Sambalpur"
+  code: "iimsambalpur"
+  city: "Sambalpur"
+  batch: "MBA 2026-28"
+  exam: "CAT-2025"
+
+# --- Eligibility ---
+# The policy doesn't restate a minimum graduation percentage, so the standard
+# CAT baseline used elsewhere in this project applies: 50%, relaxed to 45% for
+# SC/ST/PwD.
+eligibility:
+  min_ug_pct:
+    default: 50
+    relaxed: 45
+    relaxed_categories: ["SC", "ST"]
+    relaxed_for_pwd: true
+
+categories: ["GENERAL", "EWS", "NC_OBC", "SC", "ST"]
+
+# --- Stage 1: Table 1 — minimum OVERALL percentile (official) ---
+# No sectional percentile cut-off. A PwD (DAP) candidate uses the PWD row
+# regardless of reservation category.
+stage1_min_overall_percentile:
+  GENERAL: 90
+  EWS: 80
+  NC_OBC: 75
+  SC: 55
+  ST: 40
+  PWD: 40
+
+# "# For male candidates having at least one year of relevant work experience,
+# and for all the female candidates, the minimum overall percentile in the
+# General Category will be reduced to 85". Transgender ("Other") candidates
+# are treated like female candidates here (the policy groups them for the
+# gender-diversity marks).
+general_relaxation:
+  relaxed_overall_percentile: 85
+  min_work_ex_months_for_male: 12
+
+# --- Stage 2: Pre-PI Score (out of 75), all official ---
+# CAT score (max 40) = 0.31*Overall + 0.03*VARC + 0.03*QA + 0.03*DILR (percentiles)
+cat_score_coefficients:
+  overall: 0.31
+  varc: 0.03
+  qa: 0.03
+  dilr: 0.03
+
+# Table 2 — "lower" inclusive, "upper" exclusive.
+class10_bands:
+  - {upper: 75,            score: 0}
+  - {lower: 75, upper: 80, score: 0.75}
+  - {lower: 80, upper: 85, score: 1.50}
+  - {lower: 85, upper: 90, score: 2.25}
+  - {lower: 90,            score: 3}
+class12_bands:
+  - {upper: 75,            score: 0}
+  - {lower: 75, upper: 80, score: 0.75}
+  - {lower: 80, upper: 85, score: 1.50}
+  - {lower: 85, upper: 90, score: 2.25}
+  - {lower: 90,            score: 3}
+graduation_bands:
+  - {upper: 75,            score: 0}
+  - {lower: 75, upper: 80, score: 1}
+  - {lower: 80, upper: 85, score: 2}
+  - {lower: 85, upper: 90, score: 3}
+  - {lower: 90,            score: 4}
+
+# Table 3 — work experience (max 20), months as of 31 Dec 2025. "For number of
+# months falling in between the range ends, the score will be accordingly
+# interpolated." < 12 months -> 0; > 48 months -> 0.
+work_experience_points:
+  - {months: 12, score: 5}
+  - {months: 18, score: 10}
+  - {months: 24, score: 15}
+  - {months: 30, score: 20}
+  - {months: 36, score: 15}
+  - {months: 42, score: 10}
+  - {months: 48, score: 5}
+
+# 5 marks to female and transgender candidates only.
+gender_diversity_points: 5

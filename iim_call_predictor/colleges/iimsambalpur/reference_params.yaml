@@ -1,0 +1,19 @@
+# ============================================================================
+# ASSUMPTION - PLACEHOLDER, NOT OFFICIAL. The Pre-PI Score formula is fully
+# published (config.yaml), but the cut-off is not: IIM Sambalpur invites "a
+# certain number of candidates (based on the requirements of IIM Sambalpur)
+# in each category". These per-category thresholds on the 0-75 Pre-PI Score
+# are rough placeholders, NOT backed by historical data — for reference, a
+# GENERAL male fresher at 95 overall / ~88 sectionals with 90/88/75 academics
+# scores ~43.6. Replace them with real estimates.
+# ============================================================================
+
+mode: reference
+
+pre_pi_call_cutoff:
+  GENERAL: 45
+  EWS: 40
+  NC_OBC: 38
+  SC: 30
+  ST: 25
+  PWD: 25

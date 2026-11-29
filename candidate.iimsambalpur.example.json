@@ -1,0 +1,16 @@
+{
+  "ug_pct": 77,
+  "category": "GENERAL",
+  "pwd": false,
+  "cat_overall_percentile": 93.5,
+  "cat_varc_percentile": 85,
+  "cat_dilr_percentile": 82,
+  "cat_qa_percentile": 90,
+  "cat_varc_raw_score": 29,
+  "cat_dilr_raw_score": 18,
+  "cat_qa_raw_score": 26,
+  "tenth_pct": 91,
+  "twelfth_pct": 86,
+  "work_ex_months": 27,
+  "gender": "Male"
+}
