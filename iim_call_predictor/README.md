@@ -1,7 +1,7 @@
 # iim_call_predictor
 
 Predicts IIM shortlisting calls from a candidate's academics and CAT
-percentiles. Currently implements eight colleges:
+percentiles. Currently implements nine colleges:
 
 - **IIM Ahmedabad** (PGP 2027-29, CAT-2026) — full score calculation (AR /
   NCS) + CAT cutoff check + call prediction.
@@ -26,6 +26,8 @@ percentiles. Currently implements eight colleges:
 - **IIM Raipur** (MBA 2026-28, CAT-2025) — graduation eligibility (60% for
   GEN/EWS/NC-OBC) + overall-percentile call vs. last cycle's official
   GD/PI cutoffs (see below).
+- **IIM Tiruchirappalli** (PGPM 2026-28, CAT-2025) — eligibility + published
+  overall & sectional CAT cut-off table for PI/WAT shortlisting (see below).
 
 Every college's output includes a `call` (`true`/`false`) field, but this is
 always a **fixed-threshold rule**, never a probability/ML prediction. The
@@ -417,6 +419,39 @@ See [`candidate.iimraipur.example.json`](../candidate.iimraipur.example.json).
 Required: `ug_pct`, `category`, `cat_overall_percentile` (plus the
 sectional percentiles the shared schema always requires). Optional: `pwd`.
 
+## IIM Tiruchirappalli
+
+Built from IIM Tiruchirappalli's public PGPM criteria page
+(https://www.iimtrichy.ac.in/en/pgpm-admin-criteria, PGPM 2026-28, JAP 2026).
+PI/WAT shortlisting uses a published CAT-2025 cut-off table — overall
+**and** every section must be met; DAP (PwD) uses its own row:
+
+| Category | VARC / DILR / QA | Overall |
+|----------|------------------|---------|
+| GENERAL  | 75               | 95.25   |
+| EWS      | 60               | 89      |
+| NC-OBC   | 60               | 88.5    |
+| SC       | 45               | 75      |
+| ST       | 25               | 44      |
+| DAP      | 25               | 30      |
+
+The page calls this "necessary but not sufficient", but IIM
+Tiruchirappalli's own 2026-28 merit-offer report shows the lowest offered
+CAT percentile per category sitting at these cut-offs (GEN 95.25, EWS 89.21,
+NC-OBC 88.53, SC 75.15), so the call threshold
+([`colleges/iimtrichy/reference_params.yaml`](colleges/iimtrichy/reference_params.yaml))
+defaults to the published overall cut-off. Eligibility uses the CAT
+baseline (50%, 45% SC/ST/PwD) since the page doesn't restate one. The
+final-admission composite (CAT 52%, PI 20%, work-ex 10%, 10th 2%, 12th 3%,
+UG 5%, gender 6%, academic diversity 2%) is post-PI and out of scope.
+
+### Candidate input (IIM Tiruchirappalli)
+
+See [`candidate.iimtrichy.example.json`](../candidate.iimtrichy.example.json).
+Required: `ug_pct`, `category`, `cat_overall_percentile`,
+`cat_varc_percentile`, `cat_dilr_percentile`, `cat_qa_percentile`.
+Optional: `pwd`.
+
 ## Install
 
 ```bash
@@ -437,6 +472,7 @@ python -m iim_call_predictor.cli --college iiml --input candidate.iiml.example.j
 python -m iim_call_predictor.cli --college iimshillong --input candidate.iimshillong.example.json
 python -m iim_call_predictor.cli --college iimrohtak --input candidate.iimrohtak.example.json
 python -m iim_call_predictor.cli --college iimraipur --input candidate.iimraipur.example.json
+python -m iim_call_predictor.cli --college iimtrichy --input candidate.iimtrichy.example.json
 ```
 
 JSON output:
@@ -506,6 +542,10 @@ iim_call_predictor/
       config.yaml            # official IIM Raipur Table 1 graduation eligibility
       reference_params.yaml  # previous-cycle official GD/PI percentile cutoffs
       model.py                # IIMRaipurModel(CollegeModel)
+    iimtrichy/
+      config.yaml            # official IIM Tiruchirappalli overall + sectional PI/WAT cut-offs
+      reference_params.yaml  # call threshold (default = published overall cut-off)
+      model.py                # IIMTrichyModel(CollegeModel)
   predictor.py    # predict_all_colleges(candidate_data) — checks every registered college at once
   lambda_handler.py  # AWS Lambda entry point (auth + delegates to predictor)
   cli.py
@@ -518,6 +558,7 @@ iim_call_predictor/
     test_iimshillong.py
     test_iimrohtak.py
     test_iimraipur.py
+    test_iimtrichy.py
     test_predictor.py
     test_lambda_handler.py
 ```

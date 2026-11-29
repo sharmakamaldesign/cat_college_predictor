@@ -1,0 +1,21 @@
+# ============================================================================
+# ASSUMPTION. IIM Tiruchirappalli publishes no PI-call cut-off beyond the
+# minimum CAT table in config.yaml ("necessary but not sufficient"). Its own
+# PGPM 2026-28 "Merit & Waitlist movement" report shows the lowest CAT
+# percentile among final offers per category essentially AT those minimums
+# (GEN 95.25 vs 95.25, EWS 89.21 vs 89, NC-OBC 88.53 vs 88.5, SC 75.15 vs 75),
+# i.e. candidates at the published cut-off were interviewed. So the overall
+# call threshold DEFAULTS to the published Total percentile; raise these if
+# better estimates become available.
+# Source: https://www.iimtrichy.ac.in/sites/default/files/upload/27Aug2026124244_PGPM-Merit%26Waitlistmovement-2026-28.pdf
+# ============================================================================
+
+mode: reference
+
+call_overall_percentile:
+  GENERAL: 95.25
+  EWS: 89
+  NC_OBC: 88.5
+  SC: 75
+  ST: 44
+  PWD: 30

@@ -1,0 +1,44 @@
+# IIM Tiruchirappalli admission-policy configuration — PGPM 2026-28, CAT-2025
+# (JAP 2026, with IIM Kashipur/Raipur/Ranchi).
+#
+# Source: https://www.iimtrichy.ac.in/en/pgpm-admin-criteria
+# ("MBA Admission Policy: PGPM 2026-28 Batch").
+#
+# Scope note: this predictor only checks eligibility and predicts the PI/WAT
+# CALL from the published CAT percentile cut-off table. The "Criteria for
+# Final Admissions" composite (CAT 52%, PI 20%, work-ex 10%, 10th 2%,
+# 12th 3%, UG 5%, gender diversity 6%, academic diversity 2%) is applied
+# only AFTER the PI — out of scope here, and not implemented.
+
+college:
+  name: "IIM Tiruchirappalli"
+  code: "iimtrichy"
+  city: "Tiruchirappalli"
+  batch: "PGPM 2026-28"
+  exam: "CAT-2025"
+
+# --- Eligibility ---
+# The page doesn't state a minimum graduation percentage (it defers to the
+# CAT-2025 bulletin), so the standard CAT baseline used elsewhere in this
+# project applies: 50%, relaxed to 45% for SC/ST/PwD.
+eligibility:
+  min_ug_pct:
+    default: 50
+    relaxed: 45
+    relaxed_categories: ["SC", "ST"]
+    relaxed_for_pwd: true
+
+categories: ["GENERAL", "EWS", "NC_OBC", "SC", "ST"]
+
+# --- CAT percentile cut-offs for PI & WAT shortlisting (official) ---
+# Candidate must meet the Total (overall) AND all three sectional
+# percentiles. A PwD (DAP) candidate uses the PWD row regardless of
+# reservation category. The page calls this "a necessary but not sufficient
+# condition" — see reference_params.yaml for how the call is predicted.
+stage1_cutoffs:
+  GENERAL: {varc: 75, dilr: 75, qa: 75, overall: 95.25}
+  EWS:     {varc: 60, dilr: 60, qa: 60, overall: 89}
+  NC_OBC:  {varc: 60, dilr: 60, qa: 60, overall: 88.5}
+  SC:      {varc: 45, dilr: 45, qa: 45, overall: 75}
+  ST:      {varc: 25, dilr: 25, qa: 25, overall: 44}
+  PWD:     {varc: 25, dilr: 25, qa: 25, overall: 30}
