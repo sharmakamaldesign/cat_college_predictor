@@ -1,0 +1,18 @@
+# ============================================================================
+# ASSUMPTION. IIM Kashipur's Stage 1 shortlisting for PI is the Table 1
+# cut-off check itself (config.yaml), described as minimum requirements that
+# "do not imply entitlement". No higher PI-call bar is published, so the
+# overall call threshold DEFAULTS to the Table 1 overall percentile (CAT-2024
+# figures, pending the JAP 2026 update). Raise these if better estimates are
+# available.
+# ============================================================================
+
+mode: reference
+
+call_overall_percentile:
+  GENERAL: 95
+  EWS: 81
+  NC_OBC: 81
+  SC: 66
+  ST: 42
+  PWD: 42

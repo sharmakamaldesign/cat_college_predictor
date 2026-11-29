@@ -1,7 +1,7 @@
 # iim_call_predictor
 
 Predicts IIM shortlisting calls from a candidate's academics and CAT
-percentiles. Currently implements ten colleges:
+percentiles. Currently implements eleven colleges:
 
 - **IIM Ahmedabad** (PGP 2027-29, CAT-2026) — full score calculation (AR /
   NCS) + CAT cutoff check + call prediction.
@@ -30,6 +30,8 @@ percentiles. Currently implements ten colleges:
   overall & sectional CAT cut-off table for PI/WAT shortlisting (see below).
 - **IIM Udaipur** (MBA 2026-28, CAT-2025) — eligibility + published Step 1
   overall & sectional CAT cut-offs; call is overall-percentile (see below).
+- **IIM Kashipur** (MBA 2026-28, CAT-2025) — eligibility + Stage 1 overall &
+  sectional CAT cut-off table for PI shortlisting (see below).
 
 Every college's output includes a `call` (`true`/`false`) field, but this is
 always a **fixed-threshold rule**, never a probability/ML prediction. The
@@ -489,6 +491,39 @@ Required: `ug_pct`, `category`, `cat_overall_percentile`,
 `cat_varc_percentile`, `cat_dilr_percentile`, `cat_qa_percentile`.
 Optional: `pwd`.
 
+## IIM Kashipur
+
+Built from IIM Kashipur's MBA admission page
+(https://www.iimkashipur.ac.in/academics/mba/mba-admission) and its
+2026-28 domestic admission policy PDF. **Stage 1** (PI shortlisting) is the
+Table 1 cut-off check — overall **and** every section (`>=`); PwD uses its
+own row:
+
+| Category | VARC | DILR | QA | Overall |
+|----------|------|------|----|---------|
+| GENERAL  | 75   | 75   | 75 | 95      |
+| EWS      | 55   | 55   | 55 | 81      |
+| NC-OBC   | 52   | 52   | 52 | 81      |
+| SC       | 45   | 45   | 45 | 66      |
+| ST       | 25   | 25   | 30 | 42      |
+| PwD      | 25   | 25   | 30 | 42      |
+
+These are the **CAT-2024** figures; the policy says 2026-28 cut-offs will be
+updated per JAP 2026 guidelines — update
+[`colleges/iimkashipur/config.yaml`](colleges/iimkashipur/config.yaml) (and
+`reference_params.yaml`, whose call threshold defaults to the overall
+cut-off) when they're out. Eligibility is "the same as CAT" (50%, 45%
+SC/ST/PwD). Stage 2/3 (PI 25 + a 75-mark shortlist total: CAT 41, Class X 2,
+Class XII 2, graduation 5, CA/CS/ICWA 2, work-ex 15, academic diversity 2,
+female/transgender 6) is the post-PI merit list and out of scope.
+
+### Candidate input (IIM Kashipur)
+
+See [`candidate.iimkashipur.example.json`](../candidate.iimkashipur.example.json).
+Required: `ug_pct`, `category`, `cat_overall_percentile`,
+`cat_varc_percentile`, `cat_dilr_percentile`, `cat_qa_percentile`.
+Optional: `pwd`.
+
 ## Install
 
 ```bash
@@ -511,6 +546,7 @@ python -m iim_call_predictor.cli --college iimrohtak --input candidate.iimrohtak
 python -m iim_call_predictor.cli --college iimraipur --input candidate.iimraipur.example.json
 python -m iim_call_predictor.cli --college iimtrichy --input candidate.iimtrichy.example.json
 python -m iim_call_predictor.cli --college iimudaipur --input candidate.iimudaipur.example.json
+python -m iim_call_predictor.cli --college iimkashipur --input candidate.iimkashipur.example.json
 ```
 
 JSON output:
@@ -588,6 +624,10 @@ iim_call_predictor/
       config.yaml            # official IIM Udaipur Step 1 overall + sectional cut-offs
       reference_params.yaml  # ASSUMPTION call threshold (default = Step 1 overall cut-off)
       model.py                # IIMUdaipurModel(CollegeModel)
+    iimkashipur/
+      config.yaml            # official IIM Kashipur Stage 1 overall + sectional cut-offs (CAT-2024 figures)
+      reference_params.yaml  # call threshold (default = Stage 1 overall cut-off)
+      model.py                # IIMKashipurModel(CollegeModel)
   predictor.py    # predict_all_colleges(candidate_data) — checks every registered college at once
   lambda_handler.py  # AWS Lambda entry point (auth + delegates to predictor)
   cli.py
@@ -602,6 +642,7 @@ iim_call_predictor/
     test_iimraipur.py
     test_iimtrichy.py
     test_iimudaipur.py
+    test_iimkashipur.py
     test_predictor.py
     test_lambda_handler.py
 ```

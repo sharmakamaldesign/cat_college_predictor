@@ -1,0 +1,47 @@
+# IIM Kashipur admission-policy configuration — MBA Batch 2026-28, CAT-2025
+# (JAP 2026, with IIM Raipur/Ranchi/Tiruchirappalli).
+#
+# Sources: https://www.iimkashipur.ac.in/academics/mba/mba-admission and the
+# linked "MBA 2026-28 Admission Policy (Domestic candidates)" PDF,
+# https://www.iimkashipur.ac.in/admin/pdf/173372323875.pdf
+#
+# Scope note: this predictor only checks eligibility and predicts the Stage 1
+# PI CALL (Table 1 cut-offs). Stage 2/3 — PI 25 + shortlist total 75 (CAT
+# score 41, Class X 2, Class XII 2, graduation 5, CA/CS/ICWA 2, work-ex 15,
+# academic diversity 2, female/transgender 6) — is the post-PI merit list and
+# is out of scope here.
+
+college:
+  name: "IIM Kashipur"
+  code: "iimkashipur"
+  city: "Kashipur"
+  batch: "MBA 2026-28"
+  exam: "CAT-2025"
+
+# --- Eligibility ---
+# "The Eligibility criteria are the same as those for CAT": 50%, relaxed to
+# 45% for SC/ST/PwD.
+eligibility:
+  min_ug_pct:
+    default: 50
+    relaxed: 45
+    relaxed_categories: ["SC", "ST"]
+    relaxed_for_pwd: true
+
+categories: ["GENERAL", "EWS", "NC_OBC", "SC", "ST"]
+
+# --- Stage 1: Table 1 — minimum cut-offs for PI shortlisting (official) ---
+# NOTE: these are the CAT-2024 figures "as was used for selecting eligible
+# candidates for PI"; the policy says "The cut-offs for the 2026-28 batch will
+# be updated soon in accordance with JAP 2026 guidelines." Update this table
+# when they are published.
+# Total AND all three sectional percentiles must be met (>=). A PwD candidate
+# uses the PWD row regardless of reservation category. IIM Kashipur may lower
+# these if too few candidates qualify, or apply higher cut-offs.
+stage1_cutoffs:
+  GENERAL: {varc: 75, dilr: 75, qa: 75, overall: 95}
+  EWS:     {varc: 55, dilr: 55, qa: 55, overall: 81}
+  NC_OBC:  {varc: 52, dilr: 52, qa: 52, overall: 81}
+  SC:      {varc: 45, dilr: 45, qa: 45, overall: 66}
+  ST:      {varc: 25, dilr: 25, qa: 30, overall: 42}
+  PWD:     {varc: 25, dilr: 25, qa: 30, overall: 42}
