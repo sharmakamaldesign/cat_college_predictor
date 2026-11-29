@@ -1,7 +1,7 @@
 # iim_call_predictor
 
 Predicts IIM shortlisting calls from a candidate's academics and CAT
-percentiles. Currently implements seventeen colleges:
+percentiles. Currently implements eighteen colleges:
 
 - **IIM Ahmedabad** (PGP 2027-29, CAT-2026) — full score calculation (AR /
   NCS) + CAT cutoff check + call prediction.
@@ -48,6 +48,9 @@ percentiles. Currently implements seventeen colleges:
 - **IIM Sirmaur** (latest published: MBA 2026-28, CAT-2025, CAP 2026 —
   2027-29 not yet released) — eligibility + gender-split CAP overall &
   sectional cut-off table (see below).
+- **IIM Jammu** (latest published: MBA 2026-28, CAT-2025 — 2027-29 not yet
+  released) — eligibility + gender-split overall & sectional cut-off table
+  (see below).
 
 Every college's output includes a `call` (`true`/`false`) field, but this is
 always a **fixed-threshold rule**, never a probability/ML prediction. The
@@ -760,6 +763,40 @@ See [`candidate.iimsirmaur.example.json`](../candidate.iimsirmaur.example.json).
 Required: `ug_pct`, `category`, CAT overall + sectional percentiles.
 Optional: `gender` (defaults to the Male column), `pwd`.
 
+## IIM Jammu
+
+**No 2027-29 (CAT 2026 / CAP 2027) policy has been published yet** (checked
+29 Nov 2026). This plug-in uses the latest official policy, MBA 2026-28
+(CAT 2025):
+https://www.iimj.ac.in/programs/post-graduate-program-pgp/admission-policy.php
+— update [`colleges/iimjammu/config.yaml`](colleges/iimjammu/config.yaml)
+and `reference_params.yaml` when the new one is out.
+
+- **PI shortlisting** — cut-off table only (no pre-PI composite); overall
+  **and** every section; **separate Male / Female (= Transgender) rows**:
+
+  | Category | Male VARC/DILR/QA, Overall | Female & Transgender VARC/DILR/QA, Overall |
+  |----------|----------------------------|--------------------------------------------|
+  | GENERAL  | 72/72/72, 91               | 71/71/71, 89                               |
+  | EWS      | 48/48/48, 74               | 47/47/47, 72                               |
+  | NC-OBC   | 48/48/48, 74               | 47/47/47, 72                               |
+  | SC       | 42/42/42, 54               | 41/41/41, 52                               |
+  | ST       | 24/24/29, 32               | 23/23/28, 30                               |
+  | PwD      | 24/24/29, 32               | 23/23/28, 30                               |
+
+  If `gender` is omitted the (stricter) Male column is used, with a warning.
+  The call threshold defaults to the overall cut-off; IIM Jammu may raise or
+  lower the cut-offs after the CAT result.
+- Eligibility isn't stated on the page; the CAT baseline (50%, 45%
+  SC/ST/PwD) is used. Final merit list (0.42 × CAT percentile = 42, PI 30,
+  profile 28) is post-PI and out of scope.
+
+### Candidate input (IIM Jammu)
+
+See [`candidate.iimjammu.example.json`](../candidate.iimjammu.example.json).
+Required: `ug_pct`, `category`, CAT overall + sectional percentiles.
+Optional: `gender` (defaults to the Male column), `pwd`.
+
 ## Install
 
 ```bash
@@ -789,6 +826,7 @@ python -m iim_call_predictor.cli --college iimbodhgaya --input candidate.iimbodh
 python -m iim_call_predictor.cli --college iimamritsar --input candidate.iimamritsar.example.json
 python -m iim_call_predictor.cli --college iimsambalpur --input candidate.iimsambalpur.example.json
 python -m iim_call_predictor.cli --college iimsirmaur --input candidate.iimsirmaur.example.json
+python -m iim_call_predictor.cli --college iimjammu --input candidate.iimjammu.example.json
 ```
 
 JSON output:
@@ -894,6 +932,10 @@ iim_call_predictor/
       config.yaml            # official IIM Sirmaur 2026-28 gender-split CAP cut-offs (2027-29 pending)
       reference_params.yaml  # call threshold (default = overall cut-off, per gender)
       model.py                # IIMSirmaurModel(CollegeModel)
+    iimjammu/
+      config.yaml            # official IIM Jammu 2026-28 gender-split cut-offs (2027-29 pending)
+      reference_params.yaml  # call threshold (default = overall cut-off, per gender)
+      model.py                # IIMJammuModel(CollegeModel)
   predictor.py    # predict_all_colleges(candidate_data) — checks every registered college at once
   lambda_handler.py  # AWS Lambda entry point (auth + delegates to predictor)
   cli.py
@@ -915,6 +957,7 @@ iim_call_predictor/
     test_iimamritsar.py
     test_iimsambalpur.py
     test_iimsirmaur.py
+    test_iimjammu.py
     test_predictor.py
     test_lambda_handler.py
 ```

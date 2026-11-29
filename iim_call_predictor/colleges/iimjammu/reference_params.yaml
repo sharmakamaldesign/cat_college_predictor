@@ -1,0 +1,13 @@
+# ============================================================================
+# ASSUMPTION. IIM Jammu's PI shortlist is the cut-off table itself
+# (config.yaml) — no pre-PI composite. No higher PI-call bar is published, so
+# the overall call threshold DEFAULTS to the table's Overall percentile (per
+# gender). These are the 2026-28 (CAT 2025) figures; update both files when
+# the 2027-29 policy is released.
+# ============================================================================
+
+mode: reference
+
+call_overall_percentile:
+  Male:   {GENERAL: 91, EWS: 74, NC_OBC: 74, SC: 54, ST: 32, PWD: 32}
+  Female: {GENERAL: 89, EWS: 72, NC_OBC: 72, SC: 52, ST: 30, PWD: 30}

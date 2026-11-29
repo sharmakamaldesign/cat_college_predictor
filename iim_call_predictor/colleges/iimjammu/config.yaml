@@ -1,0 +1,57 @@
+# IIM Jammu admission-policy configuration — MBA.
+#
+# CYCLE NOTE: no 2027-29 (CAT 2026 / CAP 2027) policy has been published yet
+# (checked 29 Nov 2026). Everything below is from the latest official policy,
+# "MBA Admission Policy" for MBA Batch 2026-28 (CAT 2025):
+#   https://www.iimj.ac.in/programs/post-graduate-program-pgp/admission-policy.php
+# Update this file when the 2027-29 policy is released.
+#
+# Scope note: this predictor only checks eligibility and predicts the PI CALL
+# (cut-off-only shortlist). The final merit list (0.42 x CAT percentile = 42,
+# PI 30, profile 28 = academics 10 + work-ex 10 + gender 8) is post-PI — out of
+# scope.
+
+college:
+  name: "IIM Jammu"
+  code: "iimjammu"
+  city: "Jammu"
+  batch: "MBA 2026-28 (latest published; 2027-29 pending)"
+  exam: "CAT-2025"
+
+# --- Eligibility ---
+# Not stated on the policy page, so the standard CAT baseline used elsewhere
+# in this project applies: 50%, relaxed to 45% for SC/ST/PwD.
+eligibility:
+  min_ug_pct:
+    default: 50
+    relaxed: 45
+    relaxed_categories: ["SC", "ST"]
+    relaxed_for_pwd: true
+
+categories: ["GENERAL", "EWS", "NC_OBC", "SC", "ST"]
+
+# --- PI shortlisting cut-offs (official), split by gender ---
+# Overall AND all three sectional percentiles must be met. The policy lists
+# Male / Female / Transgender rows; Female and Transgender values are
+# identical, so transgender ("Other") candidates use the Female column. A PwD
+# candidate uses the PWD row regardless of reservation category.
+# "*The cut-off can be higher/lower than the tabulated numbers after the
+# declaration of CAT 2025 result."
+stage1_cutoffs:
+  Male:
+    GENERAL: {varc: 72, dilr: 72, qa: 72, overall: 91}
+    EWS:     {varc: 48, dilr: 48, qa: 48, overall: 74}
+    NC_OBC:  {varc: 48, dilr: 48, qa: 48, overall: 74}
+    SC:      {varc: 42, dilr: 42, qa: 42, overall: 54}
+    ST:      {varc: 24, dilr: 24, qa: 29, overall: 32}
+    PWD:     {varc: 24, dilr: 24, qa: 29, overall: 32}
+  Female:
+    GENERAL: {varc: 71, dilr: 71, qa: 71, overall: 89}
+    EWS:     {varc: 47, dilr: 47, qa: 47, overall: 72}
+    NC_OBC:  {varc: 47, dilr: 47, qa: 47, overall: 72}
+    SC:      {varc: 41, dilr: 41, qa: 41, overall: 52}
+    ST:      {varc: 23, dilr: 23, qa: 28, overall: 30}
+    PWD:     {varc: 23, dilr: 23, qa: 28, overall: 30}
+
+# Column used when the candidate's gender isn't supplied (the stricter one).
+default_gender_column: "Male"
