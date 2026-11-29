@@ -1,0 +1,17 @@
+# ============================================================================
+# ASSUMPTION. IIM Nagpur publishes only the Stage 1 cut-offs (config.yaml).
+# The Stage 2 PI shortlist uses CAT score + profile with no published
+# Shortlisting Score formula or cut-off, so the overall call threshold
+# DEFAULTS to the Stage 1 overall percentile. The real PI-call bar is likely
+# somewhat higher; raise these values when better estimates are available.
+# ============================================================================
+
+mode: reference
+
+call_overall_percentile:
+  GENERAL: 95
+  EWS: 85
+  NC_OBC: 85
+  SC: 65
+  ST: 40
+  PWD: 40

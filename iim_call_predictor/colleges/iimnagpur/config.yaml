@@ -1,0 +1,51 @@
+# IIM Nagpur admission-policy configuration — MBA 2026-28, CAT-2025.
+#
+# Source: https://www.iimnagpur.ac.in/admissions/mba/admissions-policy/
+#
+# Scope note: this predictor only checks eligibility and predicts the PI
+# CALL. IIM Nagpur's process:
+#   Stage 1 — CAT-2025 sectional + overall cut-offs (Table 2) AND a positive
+#             (>0) raw score in every CAT section.
+#   Stage 2 — PI shortlist "based on the candidate's CAT 2025 score and
+#             profile" (10th, 12th, graduation, work-ex, gender diversity);
+#             the Shortlisting Score formula and cut-off are NOT published.
+#   Stage 3 — Final Score = 45% CAT + 25% PI + 6% academics (PAP) + 9% work-ex
+#             + 5% academic diversity + 10% gender diversity — post-PI, out of
+#             scope here.
+
+college:
+  name: "IIM Nagpur"
+  code: "iimnagpur"
+  city: "Nagpur"
+  batch: "MBA 2026-28"
+  exam: "CAT-2025"
+
+# --- Eligibility ---
+# The policy page doesn't restate a minimum graduation percentage, so the
+# standard CAT baseline used elsewhere in this project applies: 50%, relaxed
+# to 45% for SC/ST/PwD.
+eligibility:
+  min_ug_pct:
+    default: 50
+    relaxed: 45
+    relaxed_categories: ["SC", "ST"]
+    relaxed_for_pwd: true
+
+categories: ["GENERAL", "EWS", "NC_OBC", "SC", "ST"]
+
+# --- Stage 1: Table 2 — CAT-2025 sectional & overall cut-offs (official) ---
+# All four must be met. A PwD (DAP) candidate uses the PWD row regardless of
+# reservation category.
+# NOTE: the admissions FAQ page lists DAP QA as 30; the policy page (used
+# here as authoritative) says 25.
+stage1_cutoffs:
+  GENERAL: {varc: 70, dilr: 70, qa: 70, overall: 95}
+  EWS:     {varc: 55, dilr: 55, qa: 55, overall: 85}
+  NC_OBC:  {varc: 55, dilr: 55, qa: 55, overall: 85}
+  SC:      {varc: 40, dilr: 40, qa: 40, overall: 65}
+  ST:      {varc: 30, dilr: 30, qa: 30, overall: 40}
+  PWD:     {varc: 25, dilr: 25, qa: 25, overall: 40}
+
+# "Only candidates with positive scores (>0) in all sections of the CAT will
+# be considered for the admission process."
+require_positive_section_raw_scores: true

@@ -1,7 +1,7 @@
 # iim_call_predictor
 
 Predicts IIM shortlisting calls from a candidate's academics and CAT
-percentiles. Currently implements eleven colleges:
+percentiles. Currently implements twelve colleges:
 
 - **IIM Ahmedabad** (PGP 2027-29, CAT-2026) — full score calculation (AR /
   NCS) + CAT cutoff check + call prediction.
@@ -32,6 +32,8 @@ percentiles. Currently implements eleven colleges:
   overall & sectional CAT cut-offs; call is overall-percentile (see below).
 - **IIM Kashipur** (MBA 2026-28, CAT-2025) — eligibility + Stage 1 overall &
   sectional CAT cut-off table for PI shortlisting (see below).
+- **IIM Nagpur** (MBA 2026-28, CAT-2025) — eligibility + Stage 1 overall &
+  sectional CAT cut-offs + positive raw score in every section (see below).
 
 Every college's output includes a `call` (`true`/`false`) field, but this is
 always a **fixed-threshold rule**, never a probability/ML prediction. The
@@ -524,6 +526,43 @@ Required: `ug_pct`, `category`, `cat_overall_percentile`,
 `cat_varc_percentile`, `cat_dilr_percentile`, `cat_qa_percentile`.
 Optional: `pwd`.
 
+## IIM Nagpur
+
+Built from IIM Nagpur's public admission policy
+(https://www.iimnagpur.ac.in/admissions/mba/admissions-policy/, MBA 2026-28).
+
+- **Stage 1** — Table 2 CAT-2025 cut-offs (overall **and** every section),
+  plus **a positive (> 0) raw score in every CAT section** (so
+  `cat_*_raw_score` are required, as for IIMB); DAP (PwD) uses its own row:
+
+  | Category | VARC | DILR | QA | Overall |
+  |----------|------|------|----|---------|
+  | GENERAL  | 70   | 70   | 70 | 95      |
+  | EWS      | 55   | 55   | 55 | 85      |
+  | NC-OBC   | 55   | 55   | 55 | 85      |
+  | SC       | 40   | 40   | 40 | 65      |
+  | ST       | 30   | 30   | 30 | 40      |
+  | DAP      | 25   | 25   | 25 | 40      |
+
+  (The admissions FAQ page lists DAP QA as 30; the policy page's 25 is used.)
+- **Stage 2** — PI shortlist from CAT score + profile; **no formula or
+  cut-off published**, so the call threshold
+  ([`colleges/iimnagpur/reference_params.yaml`](colleges/iimnagpur/reference_params.yaml))
+  defaults to the Stage 1 overall percentile — the real bar is likely higher.
+- **Stage 3** — Final Score (CAT 45%, PI 25%, academics 6%, work-ex 9%,
+  academic diversity 5%, gender diversity 10%) — post-PI, out of scope.
+
+Eligibility uses the CAT baseline (50%, 45% SC/ST/PwD) since the page
+doesn't restate one.
+
+### Candidate input (IIM Nagpur)
+
+See [`candidate.iimnagpur.example.json`](../candidate.iimnagpur.example.json).
+Required: `ug_pct`, `category`, `cat_overall_percentile`,
+`cat_varc_percentile`, `cat_dilr_percentile`, `cat_qa_percentile`,
+`cat_varc_raw_score`, `cat_dilr_raw_score`, `cat_qa_raw_score`.
+Optional: `pwd`.
+
 ## Install
 
 ```bash
@@ -547,6 +586,7 @@ python -m iim_call_predictor.cli --college iimraipur --input candidate.iimraipur
 python -m iim_call_predictor.cli --college iimtrichy --input candidate.iimtrichy.example.json
 python -m iim_call_predictor.cli --college iimudaipur --input candidate.iimudaipur.example.json
 python -m iim_call_predictor.cli --college iimkashipur --input candidate.iimkashipur.example.json
+python -m iim_call_predictor.cli --college iimnagpur --input candidate.iimnagpur.example.json
 ```
 
 JSON output:
@@ -628,6 +668,10 @@ iim_call_predictor/
       config.yaml            # official IIM Kashipur Stage 1 overall + sectional cut-offs (CAT-2024 figures)
       reference_params.yaml  # call threshold (default = Stage 1 overall cut-off)
       model.py                # IIMKashipurModel(CollegeModel)
+    iimnagpur/
+      config.yaml            # official IIM Nagpur Stage 1 overall + sectional cut-offs, raw score > 0 rule
+      reference_params.yaml  # ASSUMPTION call threshold (default = Stage 1 overall cut-off)
+      model.py                # IIMNagpurModel(CollegeModel)
   predictor.py    # predict_all_colleges(candidate_data) — checks every registered college at once
   lambda_handler.py  # AWS Lambda entry point (auth + delegates to predictor)
   cli.py
@@ -643,6 +687,7 @@ iim_call_predictor/
     test_iimtrichy.py
     test_iimudaipur.py
     test_iimkashipur.py
+    test_iimnagpur.py
     test_predictor.py
     test_lambda_handler.py
 ```
