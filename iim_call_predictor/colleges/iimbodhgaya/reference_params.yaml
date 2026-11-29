@@ -1,0 +1,17 @@
+# ============================================================================
+# ASSUMPTION. IIM Bodh Gaya shortlists for the CAP 2026 PI on the section 2
+# cut-off table itself (config.yaml) and publishes no higher PI-call bar, so
+# the overall call threshold DEFAULTS to the table's Total percentile. The
+# table is "for reference only" until finalized after the CAT 2025 result —
+# update both files then.
+# ============================================================================
+
+mode: reference
+
+call_overall_percentile:
+  GENERAL: 95
+  EWS: 81
+  NC_OBC: 81
+  SC: 66
+  ST: 42
+  PWD: 42

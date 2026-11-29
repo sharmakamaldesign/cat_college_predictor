@@ -1,0 +1,40 @@
+# IIM Bodh Gaya admission-policy configuration — MBA 2026-28, CAT-2025
+# (CAP 2026, common PI process with IIM Jammu and IIM Sirmaur).
+#
+# Source: IIM Bodh Gaya "MBA Admission Policy 2026-28 Batch" (PDF).
+#
+# Scope note: this predictor only checks eligibility and predicts the PI
+# CALL (section 2 cut-off table). The merit list (CAT scaled score 50%,
+# PI 25%, profile 25% = academics 15 + work-ex 10), the PI Minimum
+# Performance Requirement and supernumerary girls' seats all apply AFTER the
+# PI — out of scope here.
+
+college:
+  name: "IIM Bodh Gaya"
+  code: "iimbodhgaya"
+  city: "Bodh Gaya"
+  batch: "MBA 2026-28"
+  exam: "CAT-2025"
+
+# --- Eligibility (official): UG with 50% marks (45% for SC/ST/PwD) ---
+eligibility:
+  min_ug_pct:
+    default: 50
+    relaxed: 45
+    relaxed_categories: ["SC", "ST"]
+    relaxed_for_pwd: true
+
+categories: ["GENERAL", "EWS", "NC_OBC", "SC", "ST"]
+
+# --- Section 2: CAP 2026 cut-off percentiles for PI shortlisting ---
+# Total AND all three sectional percentiles must be met. A PwD candidate uses
+# the PWD row regardless of reservation category.
+# NOTE: published "for reference only" — "the cutoff for CAP 2026 will be
+# finalized after the CAT 2025 result". Update this table when finalized.
+stage1_cutoffs:
+  GENERAL: {varc: 75, dilr: 75, qa: 75, overall: 95}
+  EWS:     {varc: 55, dilr: 55, qa: 55, overall: 81}
+  NC_OBC:  {varc: 52, dilr: 52, qa: 52, overall: 81}
+  SC:      {varc: 45, dilr: 45, qa: 45, overall: 66}
+  ST:      {varc: 25, dilr: 25, qa: 30, overall: 42}
+  PWD:     {varc: 25, dilr: 25, qa: 30, overall: 42}

@@ -1,7 +1,7 @@
 # iim_call_predictor
 
 Predicts IIM shortlisting calls from a candidate's academics and CAT
-percentiles. Currently implements thirteen colleges:
+percentiles. Currently implements fourteen colleges:
 
 - **IIM Ahmedabad** (PGP 2027-29, CAT-2026) — full score calculation (AR /
   NCS) + CAT cutoff check + call prediction.
@@ -37,6 +37,8 @@ percentiles. Currently implements thirteen colleges:
 - **IIM Visakhapatnam** (PGP 2026-28, CAT-2025) — eligibility + Phase 1
   first-shortlist cut-offs + an approximate Phase 2 pre-PI composite
   (CAT sections + boards + bachelor's + work-ex + gender — see below).
+- **IIM Bodh Gaya** (MBA 2026-28, CAT-2025, CAP 2026) — eligibility + CAP
+  overall & sectional CAT cut-off table for PI shortlisting (see below).
 
 Every college's output includes a `call` (`true`/`false`) field, but this is
 always a **fixed-threshold rule**, never a probability/ML prediction. The
@@ -608,6 +610,37 @@ Required: `ug_pct`, `category`, CAT overall + sectional percentiles,
 `cat_varc_raw_score`, `cat_dilr_raw_score`, `cat_qa_raw_score`, `tenth_pct`,
 `twelfth_pct`, `work_ex_months`, `gender`. Optional: `pwd`.
 
+## IIM Bodh Gaya
+
+Built from IIM Bodh Gaya's "MBA Admission Policy 2026-28 Batch" PDF. PI
+shortlisting runs through **CAP 2026** (common PI with IIM Jammu and IIM
+Sirmaur) on a cut-off table — overall **and** every section; PwD uses its
+own row:
+
+| Category | VARC | DILR | QA | Overall |
+|----------|------|------|----|---------|
+| GENERAL  | 75   | 75   | 75 | 95      |
+| EWS      | 55   | 55   | 55 | 81      |
+| NC-OBC   | 52   | 52   | 52 | 81      |
+| SC       | 45   | 45   | 45 | 66      |
+| ST       | 25   | 25   | 30 | 42      |
+| PwD      | 25   | 25   | 30 | 42      |
+
+The table is published "for reference only" and will be finalized after the
+CAT 2025 result — update
+[`colleges/iimbodhgaya/config.yaml`](colleges/iimbodhgaya/config.yaml) and
+`reference_params.yaml` (call threshold, defaulting to the overall cut-off)
+then. Eligibility (official): UG ≥ 50%, 45% SC/ST/PwD. The merit list (CAT
+scaled score 50%, PI 25%, profile 25%), PI minimum performance requirement
+and supernumerary girls' seats are post-PI and out of scope.
+
+### Candidate input (IIM Bodh Gaya)
+
+See [`candidate.iimbodhgaya.example.json`](../candidate.iimbodhgaya.example.json).
+Required: `ug_pct`, `category`, `cat_overall_percentile`,
+`cat_varc_percentile`, `cat_dilr_percentile`, `cat_qa_percentile`.
+Optional: `pwd`.
+
 ## Install
 
 ```bash
@@ -633,6 +666,7 @@ python -m iim_call_predictor.cli --college iimudaipur --input candidate.iimudaip
 python -m iim_call_predictor.cli --college iimkashipur --input candidate.iimkashipur.example.json
 python -m iim_call_predictor.cli --college iimnagpur --input candidate.iimnagpur.example.json
 python -m iim_call_predictor.cli --college iimv --input candidate.iimv.example.json
+python -m iim_call_predictor.cli --college iimbodhgaya --input candidate.iimbodhgaya.example.json
 ```
 
 JSON output:
@@ -722,6 +756,10 @@ iim_call_predictor/
       config.yaml            # official IIM Visakhapatnam Phase 1 cut-offs + Phase 2 composite weights
       reference_params.yaml  # PLACEHOLDER pre-PI composite call cut-offs
       model.py                # IIMVModel(CollegeModel)
+    iimbodhgaya/
+      config.yaml            # official IIM Bodh Gaya CAP 2026 overall + sectional cut-offs
+      reference_params.yaml  # call threshold (default = overall cut-off)
+      model.py                # IIMBodhGayaModel(CollegeModel)
   predictor.py    # predict_all_colleges(candidate_data) — checks every registered college at once
   lambda_handler.py  # AWS Lambda entry point (auth + delegates to predictor)
   cli.py
@@ -739,6 +777,7 @@ iim_call_predictor/
     test_iimkashipur.py
     test_iimnagpur.py
     test_iimv.py
+    test_iimbodhgaya.py
     test_predictor.py
     test_lambda_handler.py
 ```
