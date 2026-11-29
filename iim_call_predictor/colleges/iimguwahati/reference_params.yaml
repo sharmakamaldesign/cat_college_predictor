@@ -1,0 +1,20 @@
+# ============================================================================
+# ASSUMPTION - PLACEHOLDER, NOT OFFICIAL. IIM Guwahati ranks candidates per
+# category on the Composite Score (0-1 scale) and makes offers in rank order
+# until seats fill; it publishes no cut-off. The NCAT component is also
+# approximated (percentile instead of scaled score — see config.yaml). These
+# per-category thresholds are rough placeholders, NOT backed by historical
+# data: a GENERAL fresher at 95 overall with 85/85/72% academics scores
+# ~0.83. Replace them with real estimates (e.g. lowest offered CS by
+# category) when available.
+# ============================================================================
+
+mode: reference
+
+composite_offer_cutoff:
+  GENERAL: 0.80
+  EWS: 0.75
+  NC_OBC: 0.72
+  SC: 0.65
+  ST: 0.55
+  PWD: 0.55

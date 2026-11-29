@@ -1,7 +1,7 @@
 # iim_call_predictor
 
 Predicts IIM shortlisting calls from a candidate's academics and CAT
-percentiles. Currently implements eighteen colleges:
+percentiles. Currently implements nineteen colleges:
 
 - **IIM Ahmedabad** (PGP 2027-29, CAT-2026) — full score calculation (AR /
   NCS) + CAT cutoff check + call prediction.
@@ -51,6 +51,9 @@ percentiles. Currently implements eighteen colleges:
 - **IIM Jammu** (latest published: MBA 2026-28, CAT-2025 — 2027-29 not yet
   released) — eligibility + gender-split overall & sectional cut-off table
   (see below).
+- **IIM Guwahati** (latest published: MBA 2026-28, CAT-2025 — 2027-29 not yet
+  released) — **no PI**: eligibility + Stage 1 cut-offs + Composite Score
+  (0.65 NCAT + 0.35 NAR) predicting an admission offer (see below).
 
 Every college's output includes a `call` (`true`/`false`) field, but this is
 always a **fixed-threshold rule**, never a probability/ML prediction. The
@@ -797,6 +800,50 @@ See [`candidate.iimjammu.example.json`](../candidate.iimjammu.example.json).
 Required: `ug_pct`, `category`, CAT overall + sectional percentiles.
 Optional: `gender` (defaults to the Male column), `pwd`.
 
+## IIM Guwahati
+
+**No 2027-29 (CAT 2026) admission process has been published yet** (checked
+29 Nov 2026). This plug-in uses the latest official page, MBA 2026-28
+(CAT-2025): https://www.iimg.ac.in/admission-process/ — update
+[`colleges/iimguwahati/config.yaml`](colleges/iimguwahati/config.yaml) and
+`reference_params.yaml` when the new one is out.
+
+**The 2026-28 process has no personal interview** — candidates are ranked
+per category on the Composite Score and offered admission in rank order. So
+for IIM Guwahati, `call` (and the High/Medium/Low label) predicts an
+**admission offer**, not a PI call.
+
+- **Stage 0** — bachelor's ≥ 50% (45% SC/ST/PwD), ≥ 3 years after 10+2.
+- **Stage 1** — Table I: overall **and** each section, plus a positive
+  (> 0) raw score in every section; PwD has its own, lower values per
+  category:
+
+  | Category     | Overall | Each section | PwD overall | PwD each section |
+  |--------------|---------|--------------|-------------|------------------|
+  | GENERAL, EWS | 85      | 75           | 75          | 65               |
+  | NC-OBC       | 80      | 70           | 70          | 60               |
+  | SC           | 75      | 65           | 65          | 55               |
+  | ST           | 65      | 55           | 55          | 45               |
+
+- **Stage 2** — `CS = 0.65 × NCAT + 0.35 × NAR`, `NAR = (A + B + C + D)/35`:
+  - A (10th) / B (12th): ≤55 → 1, ≤60 → 2, ≤70 → 3, ≤80 → 5, ≤90 → 8, >90 → 10
+  - C (bachelor's): ≤60 → 1, ≤65 → 2, ≤70 → 3, ≤75 → 5, ≤85 → 8, >85 → 10
+  - D (work-ex, max 5): 0 below 12 months, rises linearly to 5 at 36, falls
+    to 0 at 60, 0 beyond
+  - NCAT is officially the CAT **scaled** score ÷ max possible score;
+    approximated here as overall percentile / 100.
+- **Offer cutoff** — not published. `composite_offer_cutoff` in
+  [`colleges/iimguwahati/reference_params.yaml`](colleges/iimguwahati/reference_params.yaml)
+  holds **placeholders** on the 0–1 scale (GENERAL 0.80, EWS 0.75, NC-OBC
+  0.72, SC 0.65, ST 0.55, PwD 0.55) — replace with real estimates.
+
+### Candidate input (IIM Guwahati)
+
+See [`candidate.iimguwahati.example.json`](../candidate.iimguwahati.example.json).
+Required: `ug_pct`, `category`, CAT overall + sectional percentiles,
+`cat_varc_raw_score`, `cat_dilr_raw_score`, `cat_qa_raw_score`, `tenth_pct`,
+`twelfth_pct`, `work_ex_months`. Optional: `pwd`. (`gender` isn't used.)
+
 ## Install
 
 ```bash
@@ -827,6 +874,7 @@ python -m iim_call_predictor.cli --college iimamritsar --input candidate.iimamri
 python -m iim_call_predictor.cli --college iimsambalpur --input candidate.iimsambalpur.example.json
 python -m iim_call_predictor.cli --college iimsirmaur --input candidate.iimsirmaur.example.json
 python -m iim_call_predictor.cli --college iimjammu --input candidate.iimjammu.example.json
+python -m iim_call_predictor.cli --college iimguwahati --input candidate.iimguwahati.example.json
 ```
 
 JSON output:
@@ -936,6 +984,10 @@ iim_call_predictor/
       config.yaml            # official IIM Jammu 2026-28 gender-split cut-offs (2027-29 pending)
       reference_params.yaml  # call threshold (default = overall cut-off, per gender)
       model.py                # IIMJammuModel(CollegeModel)
+    iimguwahati/
+      config.yaml            # official IIM Guwahati 2026-28 Stage 0/1 rules + Composite Score tables (no PI)
+      reference_params.yaml  # PLACEHOLDER composite offer cut-offs
+      model.py                # IIMGuwahatiModel(CollegeModel)
   predictor.py    # predict_all_colleges(candidate_data) — checks every registered college at once
   lambda_handler.py  # AWS Lambda entry point (auth + delegates to predictor)
   cli.py
@@ -958,6 +1010,7 @@ iim_call_predictor/
     test_iimsambalpur.py
     test_iimsirmaur.py
     test_iimjammu.py
+    test_iimguwahati.py
     test_predictor.py
     test_lambda_handler.py
 ```

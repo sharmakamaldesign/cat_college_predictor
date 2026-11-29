@@ -1,0 +1,90 @@
+# IIM Guwahati admission-process configuration — MBA (PGP).
+#
+# CYCLE NOTE: no 2027-29 (CAT 2026) admission process has been published yet
+# (checked 29 Nov 2026). Everything below is from the latest official page,
+# "IIM Guwahati Admission Process (MBA 2026-2028 Batch)" (CAT-2025, updated
+# 1 June 2026): https://www.iimg.ac.in/admission-process/
+# Update this file when the 2027-29 process is released.
+#
+# IMPORTANT: the 2026-28 process has NO personal interview. Candidates are
+# ranked per category on the Stage 2 Composite Score and offered admission in
+# rank order. So for IIM Guwahati, `call` predicts an ADMISSION OFFER, not a
+# PI call.
+
+college:
+  name: "IIM Guwahati"
+  code: "iimguwahati"
+  city: "Guwahati"
+  batch: "MBA 2026-28 (latest published; 2027-29 pending)"
+  exam: "CAT-2025"
+
+# --- Stage 0: basic academic eligibility (official) ---
+# Bachelor's degree (>= 3 years after 10+2) with >= 50%, 45% for SC/ST/PwD.
+eligibility:
+  min_ug_pct:
+    default: 50
+    relaxed: 45
+    relaxed_categories: ["SC", "ST"]
+    relaxed_for_pwd: true
+
+categories: ["GENERAL", "EWS", "NC_OBC", "SC", "ST"]
+
+# --- Stage 1: Table I — minimum CAT-2025 percentile ranks (official) ---
+# Overall AND each of VARC/DILR/QA (single sectional value). PwD candidates
+# have their own, lower values PER category. Plus a positive (> 0) raw score
+# in every section.
+stage1_cutoffs:
+  non_pwd:
+    GENERAL: {overall: 85, sectional: 75}
+    EWS:     {overall: 85, sectional: 75}
+    NC_OBC:  {overall: 80, sectional: 70}
+    SC:      {overall: 75, sectional: 65}
+    ST:      {overall: 65, sectional: 55}
+  pwd:
+    GENERAL: {overall: 75, sectional: 65}
+    EWS:     {overall: 75, sectional: 65}
+    NC_OBC:  {overall: 70, sectional: 60}
+    SC:      {overall: 65, sectional: 55}
+    ST:      {overall: 55, sectional: 45}
+
+# --- Stage 2: Composite Score (official) ---
+# CS = 0.65 * NCAT + 0.35 * NAR   (0-1 scale)
+# NCAT = CAT overall normalized (scaled) score / maximum possible CAT score —
+#        this tool doesn't collect the scaled score, so NCAT is approximated
+#        as cat_overall_percentile / 100.
+# NAR  = (A + B + C + D) / 35
+composite_weights:
+  ncat_weight: 0.65
+  nar_weight: 0.35
+nar_denominator: 35
+
+# Tables 2A / 2B / 2C — "upper" inclusive ("<= 55", "> 55 and <= 60", ...).
+class10_bands:
+  - {upper: 55,   score: 1}
+  - {upper: 60,   score: 2}
+  - {upper: 70,   score: 3}
+  - {upper: 80,   score: 5}
+  - {upper: 90,   score: 8}
+  - {upper: null, score: 10}
+class12_bands:
+  - {upper: 55,   score: 1}
+  - {upper: 60,   score: 2}
+  - {upper: 70,   score: 3}
+  - {upper: 80,   score: 5}
+  - {upper: 90,   score: 8}
+  - {upper: null, score: 10}
+bachelor_bands:
+  - {upper: 60,   score: 1}
+  - {upper: 65,   score: 2}
+  - {upper: 70,   score: 3}
+  - {upper: 75,   score: 5}
+  - {upper: 85,   score: 8}
+  - {upper: null, score: 10}
+
+# Table 2D — work experience W (months), max 5:
+#   W < 12 -> 0; 12 <= W <= 36 -> 5*(W-12)/24; 36 < W <= 60 -> 5*(60-W)/24; W > 60 -> 0
+work_experience:
+  min_months: 12
+  peak_months: 36
+  max_months: 60
+  max_score: 5
