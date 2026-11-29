@@ -1,0 +1,74 @@
+# IIM Visakhapatnam admission-process configuration — PGP 2026-28, CAT-2025.
+#
+# Source: https://www.iimv.ac.in/programs/pgp/admissions/pgp-adms-adm-prcs-crtra
+# ("Admission Process for PGP Batch 2026-28", last updated 17-09-2026).
+#
+# Scope note: this predictor only checks eligibility and predicts the PI CALL:
+#   Phase 1 — first shortlist: Table 1 CAT-2025 minimum percentiles (overall
+#             + sectional) AND a positive (> 0) raw score in every section.
+#   Phase 2 — pre-PI rank list from a weighted composite (out of 100), used to
+#             make the second shortlist for the PI.
+#   Phase 3 — final aggregate (PI 48, CAT 25, boards/bachelor's 12, diversity
+#             5, work-ex 10) — post-PI, out of scope. Also out of scope: the
+#             PI-sharing rule with IIM Bangalore/Kozhikode/Lucknow/Indore.
+
+college:
+  name: "IIM Visakhapatnam"
+  code: "iimv"
+  city: "Visakhapatnam"
+  batch: "PGP 2026-28"
+  exam: "CAT-2025"
+
+# --- Eligibility (official): bachelor's degree (or completed CA/CS/ICWA/FIAI)
+# with >= 50%, or >= 45% for SC/ST/PwD ---
+eligibility:
+  min_ug_pct:
+    default: 50
+    relaxed: 45
+    relaxed_categories: ["SC", "ST"]
+    relaxed_for_pwd: true
+
+categories: ["GENERAL", "EWS", "NC_OBC", "SC", "ST"]
+
+# --- Phase 1: Table 1 — minimum CAT-2025 percentiles for the first shortlist
+# (official). "Not for admission offers" — offer cut-offs "could be much
+# higher". A PwD candidate uses the PWD row regardless of reservation category.
+stage1_cutoffs:
+  GENERAL: {varc: 70, dilr: 70, qa: 70, overall: 82}
+  EWS:     {varc: 63, dilr: 63, qa: 63, overall: 72}
+  NC_OBC:  {varc: 63, dilr: 63, qa: 63, overall: 72}
+  SC:      {varc: 40, dilr: 40, qa: 40, overall: 50}
+  ST:      {varc: 30, dilr: 30, qa: 30, overall: 40}
+  PWD:     {varc: 30, dilr: 30, qa: 30, overall: 40}
+
+# --- Phase 2: pre-PI composite weights (official), max 100 ---
+# Officially each of CAT sections, 10th, 12th and bachelor's is standardized
+# against the first-shortlist pool: max(0, min(wt, wt/2 + ((val-mean)/sd)*wt/6)),
+# with board scores first divided by that board's 90th-percentile score.
+# Those pool statistics aren't published, so each is approximated as
+# (value / 100) * weight — see the warnings this predictor emits.
+composite_weights:
+  varc_weight: 18
+  dilr_weight: 14
+  qa_weight: 18
+  tenth_weight: 10
+  twelfth_weight: 10
+  bachelor_weight: 10
+  work_experience_weight: 10
+  gender_diversity_points: 10   # female and transgender candidates
+
+# Work-experience score is the exact published formula (x = months of
+# post-graduation paid work experience as of 31 Dec 2025), max 10:
+#   x < 12           -> 0
+#   12 <= x <= 24    -> 10 - 0.625 * (24 - x)
+#   24 < x <= 36     -> 10
+#   36 < x <= 48     -> 10 - 0.625 * (x - 36)
+#   x > 48           -> 2.5
+work_experience:
+  min_months: 12
+  ramp_up_end_months: 24
+  plateau_end_months: 36
+  ramp_down_end_months: 48
+  slope_per_month: 0.625
+  max_score: 10
+  beyond_ramp_down_score: 2.5

@@ -1,0 +1,19 @@
+# ============================================================================
+# ASSUMPTION - PLACEHOLDER, NOT OFFICIAL. IIM Visakhapatnam doesn't publish
+# the Phase 2 pre-PI composite cut-off (or how many candidates it calls), and
+# the composite here is a linear approximation of its standardized formula
+# (see config.yaml). These per-category thresholds on the 0-100 approximate
+# composite are rough placeholders, NOT backed by historical data:
+# a GENERAL male fresher with ~88 sectional percentiles and ~85% academics
+# scores ~69. Replace them with real estimates when available.
+# ============================================================================
+
+mode: reference
+
+pre_pi_call_cutoff:
+  GENERAL: 65
+  EWS: 58
+  NC_OBC: 58
+  SC: 48
+  ST: 40
+  PWD: 40

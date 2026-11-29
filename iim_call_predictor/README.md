@@ -1,7 +1,7 @@
 # iim_call_predictor
 
 Predicts IIM shortlisting calls from a candidate's academics and CAT
-percentiles. Currently implements twelve colleges:
+percentiles. Currently implements thirteen colleges:
 
 - **IIM Ahmedabad** (PGP 2027-29, CAT-2026) — full score calculation (AR /
   NCS) + CAT cutoff check + call prediction.
@@ -34,6 +34,9 @@ percentiles. Currently implements twelve colleges:
   sectional CAT cut-off table for PI shortlisting (see below).
 - **IIM Nagpur** (MBA 2026-28, CAT-2025) — eligibility + Stage 1 overall &
   sectional CAT cut-offs + positive raw score in every section (see below).
+- **IIM Visakhapatnam** (PGP 2026-28, CAT-2025) — eligibility + Phase 1
+  first-shortlist cut-offs + an approximate Phase 2 pre-PI composite
+  (CAT sections + boards + bachelor's + work-ex + gender — see below).
 
 Every college's output includes a `call` (`true`/`false`) field, but this is
 always a **fixed-threshold rule**, never a probability/ML prediction. The
@@ -563,6 +566,48 @@ Required: `ug_pct`, `category`, `cat_overall_percentile`,
 `cat_varc_raw_score`, `cat_dilr_raw_score`, `cat_qa_raw_score`.
 Optional: `pwd`.
 
+## IIM Visakhapatnam
+
+Built from IIM Visakhapatnam's public admission process page
+(https://www.iimv.ac.in/programs/pgp/admissions/pgp-adms-adm-prcs-crtra,
+PGP 2026-28). Similar in shape to IIMB:
+
+- **Eligibility** (official): bachelor's (or CA/CS/ICWA/FIAI) ≥ 50%, 45% for
+  SC/ST/PwD.
+- **Phase 1** — first shortlist: Table 1 minimum percentiles (overall **and**
+  every section) plus **a positive (> 0) raw score in every section**:
+
+  | Category | VARC | DILR | QA | Overall |
+  |----------|------|------|----|---------|
+  | GENERAL  | 70   | 70   | 70 | 82      |
+  | EWS      | 63   | 63   | 63 | 72      |
+  | NC-OBC   | 63   | 63   | 63 | 72      |
+  | SC       | 40   | 40   | 40 | 50      |
+  | ST       | 30   | 30   | 30 | 40      |
+  | PwD      | 30   | 30   | 30 | 40      |
+
+- **Phase 2** — the PI call comes from a pre-PI composite out of 100: VARC 18
+  + DILR 14 + QA 18 + 10th 10 + 12th 10 + bachelor's 10 + work-ex 10 +
+  gender (female/transgender) 10. The official formula standardizes CAT,
+  boards and bachelor's against the first-shortlist pool (boards also
+  divided by each board's 90th-percentile score); those statistics aren't
+  published, so each is approximated as `(value / 100) * weight`. Work-ex
+  uses the exact published formula (0 below 12 months, ramps 2.5→10 to 24
+  months, 10 up to 36, ramps down to 2.5 at 48, 2.5 beyond).
+- **Call cutoff** — not published. `pre_pi_call_cutoff` in
+  [`colleges/iimv/reference_params.yaml`](colleges/iimv/reference_params.yaml)
+  holds **placeholders** (GENERAL 65, EWS 58, NC-OBC 58, SC 48, ST 40,
+  PwD 40) — replace with real estimates.
+- **Phase 3** (PI 48 + CAT 25 + academics/diversity/work-ex) and the
+  PI-sharing rule with IIMB/IIMK/IIML/IIMI are post-call and out of scope.
+
+### Candidate input (IIM Visakhapatnam)
+
+See [`candidate.iimv.example.json`](../candidate.iimv.example.json).
+Required: `ug_pct`, `category`, CAT overall + sectional percentiles,
+`cat_varc_raw_score`, `cat_dilr_raw_score`, `cat_qa_raw_score`, `tenth_pct`,
+`twelfth_pct`, `work_ex_months`, `gender`. Optional: `pwd`.
+
 ## Install
 
 ```bash
@@ -587,6 +632,7 @@ python -m iim_call_predictor.cli --college iimtrichy --input candidate.iimtrichy
 python -m iim_call_predictor.cli --college iimudaipur --input candidate.iimudaipur.example.json
 python -m iim_call_predictor.cli --college iimkashipur --input candidate.iimkashipur.example.json
 python -m iim_call_predictor.cli --college iimnagpur --input candidate.iimnagpur.example.json
+python -m iim_call_predictor.cli --college iimv --input candidate.iimv.example.json
 ```
 
 JSON output:
@@ -672,6 +718,10 @@ iim_call_predictor/
       config.yaml            # official IIM Nagpur Stage 1 overall + sectional cut-offs, raw score > 0 rule
       reference_params.yaml  # ASSUMPTION call threshold (default = Stage 1 overall cut-off)
       model.py                # IIMNagpurModel(CollegeModel)
+    iimv/
+      config.yaml            # official IIM Visakhapatnam Phase 1 cut-offs + Phase 2 composite weights
+      reference_params.yaml  # PLACEHOLDER pre-PI composite call cut-offs
+      model.py                # IIMVModel(CollegeModel)
   predictor.py    # predict_all_colleges(candidate_data) — checks every registered college at once
   lambda_handler.py  # AWS Lambda entry point (auth + delegates to predictor)
   cli.py
@@ -688,6 +738,7 @@ iim_call_predictor/
     test_iimudaipur.py
     test_iimkashipur.py
     test_iimnagpur.py
+    test_iimv.py
     test_predictor.py
     test_lambda_handler.py
 ```

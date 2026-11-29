@@ -48,7 +48,7 @@ def test_strong_candidate_appears_for_all_colleges() -> None:
     response = predict_all_colleges(FULL_CANDIDATE)
     by_name = {c["college_name"]: c for c in response["data"]["eligible_colleges"]}
 
-    assert set(by_name) == {"IIM Ahmedabad", "IIM Mumbai", "IIM Calcutta", "IIM Bangalore", "IIM Lucknow", "IIM Shillong", "IIM Rohtak", "IIM Raipur", "IIM Tiruchirappalli", "IIM Udaipur", "IIM Kashipur", "IIM Nagpur"}
+    assert set(by_name) == {"IIM Ahmedabad", "IIM Mumbai", "IIM Calcutta", "IIM Bangalore", "IIM Lucknow", "IIM Shillong", "IIM Rohtak", "IIM Raipur", "IIM Tiruchirappalli", "IIM Udaipur", "IIM Kashipur", "IIM Nagpur", "IIM Visakhapatnam"}
     for entry in by_name.values():
         assert set(entry) == {"college_name", "city", "predicted_call_probability", "recommendation"}
     # All colleges now have real, non-zero call thresholds -> a strong candidate reads High/Safe.
@@ -68,6 +68,7 @@ def test_strong_candidate_appears_for_all_colleges() -> None:
     assert by_name["IIM Udaipur"]["city"] == "Udaipur"
     assert by_name["IIM Kashipur"]["city"] == "Kashipur"
     assert by_name["IIM Nagpur"]["city"] == "Nagpur"
+    assert by_name["IIM Visakhapatnam"]["city"] == "Visakhapatnam"
 
 
 def test_college_missing_required_fields_is_skipped_with_warning() -> None:
@@ -80,12 +81,14 @@ def test_college_missing_required_fields_is_skipped_with_warning() -> None:
     assert "IIM Lucknow" not in names
     assert "IIM Shillong" not in names
     assert "IIM Nagpur" not in names  # needs CAT raw scores
+    assert "IIM Visakhapatnam" not in names
     assert any("iima" in w for w in response.get("warnings", []))
     assert any("iimc" in w for w in response.get("warnings", []))
     assert any("iimb" in w for w in response.get("warnings", []))
     assert any("iiml" in w for w in response.get("warnings", []))
     assert any("iimshillong" in w for w in response.get("warnings", []))
     assert any("iimnagpur" in w for w in response.get("warnings", []))
+    assert any("iimv:" in w for w in response.get("warnings", []))
     assert "IIM Mumbai" in names
     assert "IIM Rohtak" in names  # needs only core CAT fields
     assert "IIM Raipur" in names  # needs only core CAT fields
