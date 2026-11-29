@@ -1,7 +1,7 @@
 # iim_call_predictor
 
 Predicts IIM shortlisting calls from a candidate's academics and CAT
-percentiles. Currently implements seven colleges:
+percentiles. Currently implements eight colleges:
 
 - **IIM Ahmedabad** (PGP 2027-29, CAT-2026) — full score calculation (AR /
   NCS) + CAT cutoff check + call prediction.
@@ -23,6 +23,9 @@ percentiles. Currently implements seven colleges:
   (65% CAT percentile + 35% NARS from Class X/XII/work-ex — see below).
 - **IIM Rohtak** (PGP 2026-28, CAT-2025) — eligibility + minimum overall
   CAT percentile check; call is overall-percentile only (see below).
+- **IIM Raipur** (MBA 2026-28, CAT-2025) — graduation eligibility (60% for
+  GEN/EWS/NC-OBC) + overall-percentile call vs. last cycle's official
+  GD/PI cutoffs (see below).
 
 Every college's output includes a `call` (`true`/`false`) field, but this is
 always a **fixed-threshold rule**, never a probability/ML prediction. The
@@ -382,6 +385,38 @@ See [`candidate.iimrohtak.example.json`](../candidate.iimrohtak.example.json).
 Required: `ug_pct`, `category`, `cat_overall_percentile` (plus the
 sectional percentiles the shared schema always requires). Optional: `pwd`.
 
+## IIM Raipur
+
+Built from IIM Raipur's public policy page
+(https://iimraipur.ac.in/admission-policy-4/) and its official MBA 2025
+cutoff notice. The policy page only describes the 150-mark **final** score
+(post-PI, out of scope); PI shortlisting runs through the Joint Admission
+Process (JAP 2026), whose policy page was unavailable when this was built.
+
+- **Eligibility** (Table 1, official): graduation ≥ 60% for
+  GENERAL/EWS/NC-OBC, 50% SC, 45% ST, 45% PwD — stricter than other colleges.
+- **Call**: overall CAT percentile vs. IIM Raipur's **official CAT-2024 GD/PI
+  cutoffs** from the previous cycle, used as the CAT-2025 estimate
+  ([`colleges/iimraipur/reference_params.yaml`](colleges/iimraipur/reference_params.yaml)):
+
+  | Category | Cutoff | PwD cutoff |
+  |----------|--------|------------|
+  | GENERAL  | 96.00  | 48.68      |
+  | EWS      | 90.02  | 54.96      |
+  | NC-OBC   | 86.84  | 47.19      |
+  | SC       | 65.05  | 57.01      |
+  | ST       | 56.69  | 72.68      |
+
+  A PwD candidate is compared against the **lower** of their category and
+  PwD rows (PwD is a horizontal reservation; ST-PwD is published higher
+  than ST).
+
+### Candidate input (IIM Raipur)
+
+See [`candidate.iimraipur.example.json`](../candidate.iimraipur.example.json).
+Required: `ug_pct`, `category`, `cat_overall_percentile` (plus the
+sectional percentiles the shared schema always requires). Optional: `pwd`.
+
 ## Install
 
 ```bash
@@ -401,6 +436,7 @@ python -m iim_call_predictor.cli --college iimb --input candidate.iimb.example.j
 python -m iim_call_predictor.cli --college iiml --input candidate.iiml.example.json
 python -m iim_call_predictor.cli --college iimshillong --input candidate.iimshillong.example.json
 python -m iim_call_predictor.cli --college iimrohtak --input candidate.iimrohtak.example.json
+python -m iim_call_predictor.cli --college iimraipur --input candidate.iimraipur.example.json
 ```
 
 JSON output:
@@ -466,6 +502,10 @@ iim_call_predictor/
       config.yaml            # official IIM Rohtak Table 1 minimum overall percentiles
       reference_params.yaml  # ASSUMPTION call thresholds (default = Table 1)
       model.py                # IIMRohtakModel(CollegeModel)
+    iimraipur/
+      config.yaml            # official IIM Raipur Table 1 graduation eligibility
+      reference_params.yaml  # previous-cycle official GD/PI percentile cutoffs
+      model.py                # IIMRaipurModel(CollegeModel)
   predictor.py    # predict_all_colleges(candidate_data) — checks every registered college at once
   lambda_handler.py  # AWS Lambda entry point (auth + delegates to predictor)
   cli.py
@@ -477,6 +517,7 @@ iim_call_predictor/
     test_iiml.py
     test_iimshillong.py
     test_iimrohtak.py
+    test_iimraipur.py
     test_predictor.py
     test_lambda_handler.py
 ```

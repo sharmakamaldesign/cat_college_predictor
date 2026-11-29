@@ -1,0 +1,30 @@
+# ============================================================================
+# ESTIMATE FROM THE PREVIOUS CYCLE. IIM Raipur's 2026-28 shortlisting cut-offs
+# are not published yet. The values below are IIM Raipur's OFFICIAL, actual
+# minimum CAT-2024 total percentiles for GD/PI in the MBA 2025 admission
+# process ("Notice: CAT 2024 Total Percentile cutoff for GD and PI in MBA
+# 2025 Admission Process",
+# https://iimraipur.ac.in/wp-content/uploads/2025/01/Notification-for-MBA-2025-Admission-Process.pdf).
+# They are used here as the estimated CAT-2025 call threshold. Update them
+# when IIM Raipur publishes the CAT-2025 figures.
+#
+# PwD is a horizontal reservation, so a PwD candidate is compared against the
+# LOWER of their category row and their PwD row (the published ST-PwD figure,
+# 72.68, is actually higher than the ST figure, 56.69).
+# ============================================================================
+
+mode: reference
+
+call_overall_percentile:
+  non_pwd:
+    GENERAL: 96.00
+    EWS: 90.02
+    NC_OBC: 86.84
+    SC: 65.05
+    ST: 56.69
+  pwd:
+    GENERAL: 48.68
+    EWS: 54.96
+    NC_OBC: 47.19
+    SC: 57.01
+    ST: 72.68

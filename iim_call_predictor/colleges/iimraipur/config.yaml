@@ -1,0 +1,35 @@
+# IIM Raipur admission-policy configuration — MBA Batch 2026-28, CAT-2025.
+#
+# Source: IIM Raipur's public "MBA Admission Policy and Procedure (Batch
+# 2026-28)" page, https://iimraipur.ac.in/admission-policy-4/ (Table 1,
+# eligibility). That page describes only the FINAL (post-PI) score out of 150
+# (CAT Index 50, PI 40, Class X 15, Class XII 15, work-ex 15, gender
+# diversity 8, profile 5, academic diversity 2) — final selection, out of
+# scope here. PI shortlisting runs through the Joint Admission Process
+# (JAP 2026, with IIM Kashipur/Ranchi/Tiruchirappalli), whose policy page was
+# unavailable (HTTP 503) when this was built.
+#
+# This predictor therefore only checks eligibility and predicts the PI call
+# from the overall CAT percentile — see reference_params.yaml.
+
+college:
+  name: "IIM Raipur"
+  code: "iimraipur"
+  city: "Raipur"
+  batch: "MBA 2026-28"
+  exam: "CAT-2025"
+
+# --- Eligibility: Table 1 — minimum graduation percentage (official) ---
+# Note this is stricter than the 50/45 CAT baseline other colleges here use:
+# 60% for GENERAL/EWS/NC-OBC. A PwD candidate uses the PWD minimum
+# regardless of reservation category.
+eligibility:
+  min_ug_pct:
+    GENERAL: 60
+    EWS: 60
+    NC_OBC: 60
+    SC: 50
+    ST: 45
+    PWD: 45
+
+categories: ["GENERAL", "EWS", "NC_OBC", "SC", "ST"]
