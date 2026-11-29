@@ -1,0 +1,17 @@
+# ============================================================================
+# ASSUMPTION. IIM Udaipur publishes only the Step 1 registration cut-offs
+# (config.yaml). The Step 2 PI shortlist uses CAT score + profile with no
+# published formula or cut-off, so the overall call threshold DEFAULTS to
+# the Step 1 overall percentile. The real PI-call bar is likely somewhat
+# higher; raise these values when better estimates are available.
+# ============================================================================
+
+mode: reference
+
+call_overall_percentile:
+  GENERAL: 94
+  EWS: 81
+  NC_OBC: 81
+  SC: 66
+  ST: 42
+  PWD: 42

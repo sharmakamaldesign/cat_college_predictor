@@ -1,0 +1,46 @@
+# IIM Udaipur admission-policy configuration — MBA 16th batch (2026-28), CAT-2025.
+#
+# Source: https://mba.iimu.ac.in/admissions/ (MBA Admission Policy).
+#
+# Scope note: this predictor only checks eligibility and predicts the PI
+# CALL. IIM Udaipur's process:
+#   Step 1 — CAT-2025 overall + sectional cut-offs (below) to be invited to
+#            register; registration does NOT guarantee a PI call.
+#   Step 2 — PI shortlist "based on CAT 2025 score and profile" (Class 10, 12,
+#            graduation, work-ex, gender diversity) — no formula or cut-off
+#            published.
+#   Step 3 — Final merit list: normalised CAT score 55% + PI 25% + profile 20%
+#            (academics 6, work-ex 6, diversity 8) — post-PI, out of scope.
+
+college:
+  name: "IIM Udaipur"
+  code: "iimudaipur"
+  city: "Udaipur"
+  batch: "MBA 2026-28"
+  exam: "CAT-2025"
+
+# --- Eligibility ---
+# The page doesn't state a minimum graduation percentage (it defers to
+# CAT-2025 eligibility), so the standard CAT baseline used elsewhere in this
+# project applies: 50%, relaxed to 45% for SC/ST/PwD.
+eligibility:
+  min_ug_pct:
+    default: 50
+    relaxed: 45
+    relaxed_categories: ["SC", "ST"]
+    relaxed_for_pwd: true
+
+categories: ["GENERAL", "EWS", "NC_OBC", "SC", "ST"]
+
+# --- Step 1: CAT-2025 cut-offs for PI-eligibility registration (official) ---
+# Overall AND all three sectional percentiles must be met ("VRC" on the page
+# = VARC). A PwD (DAP) candidate uses the PWD row regardless of reservation
+# category. The admissions committee may raise or lower these if the number
+# shortlisted differs from the per-category target.
+stage1_cutoffs:
+  GENERAL: {varc: 75, dilr: 75, qa: 75, overall: 94}
+  EWS:     {varc: 55, dilr: 55, qa: 55, overall: 81}
+  NC_OBC:  {varc: 52, dilr: 52, qa: 52, overall: 81}
+  SC:      {varc: 45, dilr: 45, qa: 45, overall: 66}
+  ST:      {varc: 25, dilr: 25, qa: 30, overall: 42}
+  PWD:     {varc: 25, dilr: 25, qa: 30, overall: 42}
